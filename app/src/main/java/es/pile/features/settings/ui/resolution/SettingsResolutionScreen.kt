@@ -26,6 +26,8 @@ import es.pile.R
 import es.pile.core.domain.models.ImageResolution
 import es.pile.core.ui.composables.LoadingWrapper
 import es.pile.core.ui.theme.PileTheme
+import es.pile.core.ui.util.entranceTransition
+import es.pile.core.ui.util.rememberStaggeredEntranceProgress
 import es.pile.features.settings.ui.composables.SettingsIconicItem
 import es.pile.features.settings.ui.composables.SettingsTopBar
 import org.koin.androidx.compose.koinViewModel
@@ -82,6 +84,10 @@ fun SettingsResolutionContent(
         val layoutDirection = LocalLayoutDirection.current
 
         LoadingWrapper(state.isLoading) {
+            val triggerKey = !state.isLoading
+            val originalProgress = rememberStaggeredEntranceProgress(sectionIndex = 0, triggerKey = triggerKey)
+            val saverProgress = rememberStaggeredEntranceProgress(sectionIndex = 1, triggerKey = triggerKey)
+
             Column(
                 modifier = modifier
                     .padding(
@@ -95,6 +101,7 @@ fun SettingsResolutionContent(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 SettingsIconicItem(
+                    modifier = Modifier.entranceTransition(originalProgress),
                     title = stringResource(R.string.original_quality_tittle),
                     description = stringResource(R.string.original_quality_body),
                     isSelected = state.imageResolution == ImageResolution.ORIGINAL,
@@ -102,6 +109,7 @@ fun SettingsResolutionContent(
                 )
 
                 SettingsIconicItem(
+                    modifier = Modifier.entranceTransition(saverProgress),
                     title = stringResource(R.string.storage_saver_tittle),
                     description = stringResource(R.string.storage_saver_body),
                     isSelected = state.imageResolution == ImageResolution.LOW,

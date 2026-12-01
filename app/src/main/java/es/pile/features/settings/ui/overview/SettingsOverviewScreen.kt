@@ -45,6 +45,8 @@ import es.pile.core.domain.models.ImageResolution.LOW
 import es.pile.core.domain.models.ImageResolution.ORIGINAL
 import es.pile.core.ui.composables.LoadingWrapper
 import es.pile.core.ui.theme.PileTheme
+import es.pile.core.ui.util.entranceTransition
+import es.pile.core.ui.util.rememberStaggeredEntranceProgress
 import es.pile.features.settings.ui.composables.ItemPosition
 import es.pile.features.settings.ui.composables.SettingsItem
 import es.pile.features.settings.ui.composables.SettingsRadioButton
@@ -140,6 +142,11 @@ fun SettingsOverviewContent(
         val layoutDirection = LocalLayoutDirection.current
 
         LoadingWrapper(state.isLoading) {
+            val triggerKey = !state.isLoading
+            val appearanceProgress = rememberStaggeredEntranceProgress(sectionIndex = 0, triggerKey = triggerKey)
+            val resolutionProgress = rememberStaggeredEntranceProgress(sectionIndex = 1, triggerKey = triggerKey)
+            val backupProgress = rememberStaggeredEntranceProgress(sectionIndex = 2, triggerKey = triggerKey)
+
             Column(
                 modifier = modifier
                     .padding(
@@ -153,6 +160,7 @@ fun SettingsOverviewContent(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 AppearanceSection(
+                    modifier = Modifier.entranceTransition(appearanceProgress),
                     theme = state.theme,
                     isMaterialColor = state.isMaterialColor,
                     onAppThemeChange = { showAppThemeDialog = true },
@@ -167,11 +175,13 @@ fun SettingsOverviewContent(
 //                )
 
                 ResolutionSection(
+                    modifier = Modifier.entranceTransition(resolutionProgress),
                     imageResolution = state.imageResolution,
                     onResolutionChange = { onEvent(SettingsOverviewEvent.OnResolutionClicked) }
                 )
 
                 BackupSection(
+                    modifier = Modifier.entranceTransition(backupProgress),
                     isBackupSupported = state.isBackupSupported,
                     onBackupClick = { onEvent(SettingsOverviewEvent.OnBackupClicked) },
                     onExportClick = { exportLauncher.launch("pile_backup.zip") },

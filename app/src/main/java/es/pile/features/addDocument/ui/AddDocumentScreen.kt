@@ -77,6 +77,8 @@ import es.pile.core.ui.composables.AlertNewPile
 import es.pile.core.ui.composables.KeyboardAware
 import es.pile.core.ui.composables.LoadingWrapper
 import es.pile.core.ui.composables.itemPileGrid
+import es.pile.core.ui.util.entranceTransition
+import es.pile.core.ui.util.rememberStaggeredEntranceProgress
 import kotlinx.coroutines.delay
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -178,6 +180,11 @@ fun AddDocumentScreen(
             ) {
                 val colorScheme = MaterialTheme.colorScheme
                 val layoutDirection = LocalLayoutDirection.current
+                
+                val triggerKey = state.documentModel?.id
+                val imageProgress = rememberStaggeredEntranceProgress(0, triggerKey)
+                val textProgress = rememberStaggeredEntranceProgress(1, triggerKey)
+                val pilesProgress = rememberStaggeredEntranceProgress(2, triggerKey)
 
                 BoxWithConstraints(
                     Modifier
@@ -199,6 +206,7 @@ fun AddDocumentScreen(
                         item {
                             Box(
                                 modifier = Modifier
+                                    .entranceTransition(imageProgress)
                                     .size(200.dp)
                                     .clip(RoundedCornerShape(28.dp))
                                     .background(MaterialTheme.colorScheme.surfaceContainerHigh),
@@ -251,6 +259,7 @@ fun AddDocumentScreen(
                                 },
                                 singleLine = true,
                                 modifier = Modifier
+                                    .entranceTransition(textProgress)
                                     .fillMaxWidth()
                                     .padding(horizontal = 16.dp)
                                     .focusRequester(focusRequester),
@@ -282,6 +291,7 @@ fun AddDocumentScreen(
                                 text = stringResource(R.string.add_to_piles),
                                 style = MaterialTheme.typography.headlineSmall,
                                 modifier = Modifier
+                                    .entranceTransition(pilesProgress)
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
                                     .background(colorScheme.surfaceContainer)
@@ -299,7 +309,8 @@ fun AddDocumentScreen(
                             },
                             onNewPileClick = { isNewPileAlertExpanded = true },
                             coloredPileIds = state.documentModel?.documentPileIds ?: emptyList(),
-                            backgroundColor = colorScheme.surfaceContainer
+                            backgroundColor = colorScheme.surfaceContainer,
+                            itemModifier = Modifier.entranceTransition(pilesProgress)
                         )
 
                         item {
