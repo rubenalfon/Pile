@@ -4,11 +4,11 @@ import android.net.Uri
 import es.pile.DocumentImage
 import es.pile.DocumentModel
 import es.pile.core.domain.models.DocumentStatusConstants
+import es.pile.core.domain.processing.DocumentProcessingService
 import es.pile.core.domain.repositories.DocumentImageRepository
 import es.pile.core.domain.repositories.DocumentModelRepository
 import es.pile.core.domain.repositories.FileRepository
 import es.pile.core.domain.useCases.SaveImagesUseCase
-import es.pile.features.ocr.domain.schedulers.OcrService
 import io.github.aakira.napier.Napier
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.first
@@ -22,7 +22,7 @@ import java.util.UUID
  * It manages the lifecycle of document creation from various sources (PDFs or Images),
  * handles the cleanup of previous temporary sessions, and ensures data integrity
  * by providing a rollback mechanism if storage or database operations fail. It also triggers
- * background OCR extraction for the newly created documents.
+ * background document processing (OCR and local LLM extraction) for the newly created documents.
  */
 class CreateDocumentUseCase(
     private val ioDispatcher: CoroutineDispatcher,
@@ -30,7 +30,7 @@ class CreateDocumentUseCase(
     private val fileRepository: FileRepository,
     private val documentModelRepository: DocumentModelRepository,
     private val documentImageRepository: DocumentImageRepository,
-    private val ocrService: OcrService
+    private val documentProcessingService: DocumentProcessingService
 ) {
 
     /**
@@ -58,7 +58,7 @@ class CreateDocumentUseCase(
 
             documentModelRepository.updateDocumentModel(finalDocument)
 
-            ocrService.scheduleOcrExtraction(finalDocument.id) // TODO extract directly from PDF
+            documentProcessingService.scheduleDocumentProcessing(finalDocument.id)
 
             return@withContext finalDocument
 
@@ -106,7 +106,7 @@ class CreateDocumentUseCase(
 
             documentModelRepository.updateDocumentModel(finalDocument)
 
-            ocrService.scheduleOcrExtraction(finalDocument.id)
+            documentProcessingService.scheduleDocumentProcessing(finalDocument.id)
 
             return@withContext finalDocument
 

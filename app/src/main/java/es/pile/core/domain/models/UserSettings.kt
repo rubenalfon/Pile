@@ -6,10 +6,13 @@ import kotlinx.serialization.Serializable
 data class UserSettings(
     val theme: AppTheme = AppTheme.SYSTEM,
     val isMaterialColor: Boolean = true,
-    val isLocalAiEnabled: Boolean = false,
-    val selectedModel: String? = null,
+
     val imageResolution: ImageResolution = ImageResolution.ORIGINAL,
+
+    val isLocalAiEnabled: Boolean = false,
+    val selectedLlmModelId: String? = null,
     val selectedOcrModelGroups: Set<String> = emptySet(),
+
     val selectedBackupProviderName: String? = null,
     val isBackupOverCellularEnabled: Boolean = false,
     val isBackupEncryptionEnabled: Boolean = false,

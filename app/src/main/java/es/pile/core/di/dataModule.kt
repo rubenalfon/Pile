@@ -3,8 +3,12 @@ package es.pile.core.di
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.dataStore
+import es.pile.core.data.download.HttpFileDownloader
+import es.pile.core.data.download.ModelDownloadCoordinator
 import es.pile.core.data.local.AppPreferencesSerializer
 import es.pile.core.data.local.UserSettingsSerializer
+import es.pile.core.data.processing.DocumentProcessingServiceImpl
+import es.pile.core.data.processing.PendingDocumentProcessingWorker
 import es.pile.core.data.providers.AndroidDeviceLocaleProvider
 import es.pile.core.data.repositories.AndroidSecureStorageRepository
 import es.pile.core.data.repositories.BitmapCacheRepositoryImpl
@@ -24,6 +28,7 @@ import es.pile.core.data.util.ImageTransformationHelper
 import es.pile.core.data.util.PdfRenderHelper
 import es.pile.core.domain.models.AppPreferences
 import es.pile.core.domain.models.UserSettings
+import es.pile.core.domain.processing.DocumentProcessingService
 import es.pile.core.domain.providers.DeviceLocaleProvider
 import es.pile.core.domain.repositories.AppPreferencesRepository
 import es.pile.core.domain.repositories.BitmapCacheRepository
@@ -37,6 +42,8 @@ import es.pile.core.domain.repositories.SecureStorageRepository
 import es.pile.core.domain.repositories.SettingsRepository
 import es.pile.core.domain.sync.SyncManager
 import es.pile.core.domain.usecases.sync.PerformSyncUseCase
+import es.pile.core.utils.AndroidDownloadNotificationHelper
+import es.pile.core.utils.DownloadNotificationHelper
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -84,6 +91,9 @@ val dataModule = module {
     single { PerformSyncUseCase(backupRepository = get(), settingsRepository = get()) }
 
     workerOf(::SyncWorker)
+
+    workerOf(::PendingDocumentProcessingWorker)
+    single<DocumentProcessingService> { DocumentProcessingServiceImpl(get()) }
 
     single<SyncManager> {
         SyncManagerImpl(
@@ -145,11 +155,21 @@ val dataModule = module {
         )
     }
 
+    single<DownloadNotificationHelper> { AndroidDownloadNotificationHelper(androidContext()) }
+
+    single { ModelDownloadCoordinator(get(), get()) }
+
+    single {
+        HttpFileDownloader(ioDispatcher = get())
+    }
+
     single<OcrModelRepository> {
         OcrModelRepositoryImpl(
             appContext = get(),
             settingsRepository = get(),
+            fileDownloader = get(),
             ioDispatcher = get(),
+            downloadCoordinator = get(),
             externalScope = get()
         )
     }

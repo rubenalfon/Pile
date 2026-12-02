@@ -26,6 +26,8 @@
     <string name="open_menu">Ireki menua</string>
     <string name="data">Datuak</string>
     <string name="not_available">Ez dago erabilgarri</string>
+    <string name="grant">Baimendu</string>
+    <string name="no_thanks">Ez, eskerrik asko</string>
 
 
     <string name="new_pile">Pila berria</string>
@@ -264,5 +266,21 @@
     <string name="import_backup_dialog_message">Babeskopiako datuak uneko datuekin konbinatuko dira. Bikoiztutako elementurik badago, inportatutako fitxategiko informazioarekin eguneratuko dira.</string>
 
     <string name="open_source_licences">Iturburu irekiko lizentziak</string>
-    <string name="no_downloaded_ocr_models">Ez dago deskargatutako hizkuntza-eredurik</string>
+    <string name="no_downloaded_language_models">Ez dago deskargatutako eredurik</string>
+    <string name="delete_model_title">Ezabatu eredua?</string>
+    <string name="delete_model_body">Eredu hau zure gailuko biltegitik kenduko da.</string>
+    <string name="delete_all_models">Ezabatu eredu guztiak</string>
+    <string name="delete_all_models_title">Ezabatu eredu guztiak?</string>
+    <string name="delete_all_models_body">Deskargatutako OCR eta AI eredu guztiak zure gailuko biltegitik kenduko dira.</string>
+    <string name="notification_permission_title">Jakinarazpen-baimena</string>
+    <string name="notification_permission_rationale">AI ereduen deskarga-progresioa atzeko planoan ikusteko, Pileri jakinarazpenak bidaltzen utz diezaiokezu.</string>
+    <string name="notification_downloading_model">%1$s deskargatzen</string>
+    <string name="notification_downloaded_model">%1$s deskargatuta</string>
+    <string name="notification_error_downloading_model">Errorea %1$s</string>
+
+    <string name="notification_channel_model_downloads">Ereduen deskargak</string>
+    <string name="notification_downloading_progress">Deskargatzen… %1$d%%</string>
+    <string name="notification_download_completed">Deskarga osatu da</string>
+    <string name="notification_download_error_short">Errorea: %1$s</string>
+    <string name="notification_download_error_detail">Deskargak huts egin du: %1$s</string>
 </resources>

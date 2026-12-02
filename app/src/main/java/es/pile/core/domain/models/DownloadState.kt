@@ -1,7 +1,9 @@
 package es.pile.core.domain.models
 
+import es.pile.core.ui.util.UiText
+
 /**
- * Represents the current state of an OCR model download process.
+ * Represents the current state of a download process.
  */
 sealed class DownloadState {
     /**
@@ -26,5 +28,5 @@ sealed class DownloadState {
      *
      * @property message A human-readable error message explaining the failure cause.
      */
-    data class Error(val message: String) : DownloadState()
+    data class Error(val message: UiText) : DownloadState()
 }

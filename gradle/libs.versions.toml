@@ -30,6 +30,7 @@ reorderable = "3.1.0"
 cropKit = "1.0.7-BETA02"
 aboutlibraries = "15.3.0"
 onnxruntime = "1.31.1"
+litertlmAndroid = "0.20.0"
 
 
 play-services-auth = "22.0.0"
@@ -87,6 +88,7 @@ koin-workmanager = { module = "io.insert-koin:koin-androidx-workmanager", versio
 koin-compose = { module = "io.insert-koin:koin-androidx-compose", version.ref = "koin" }
 
 # --- Otros ---
+litertlm-android = { module = "com.google.ai.edge.litertlm:litertlm-android", version.ref = "litertlmAndroid" }
 napier = { module = "io.github.aakira:napier", version.ref = "napier" }
 aboutlibraries = { module = "com.mikepenz:aboutlibraries-compose-m3", version.ref = "aboutlibraries" }
 

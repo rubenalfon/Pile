@@ -9,7 +9,6 @@ data class SettingsOverviewState(
     val isLoading: Boolean = true,
     val theme: AppTheme = AppTheme.SYSTEM,
     val isMaterialColor: Boolean = true,
-    val selectedModel: String? = null,
     val imageResolution: ImageResolution = ImageResolution.LOW,
     val isBackupSupported: Boolean = false,
     val snackbarMessage: UiText? = null

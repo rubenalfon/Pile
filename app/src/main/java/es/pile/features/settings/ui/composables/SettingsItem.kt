@@ -1,6 +1,10 @@
 package es.pile.features.settings.ui.composables
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -22,8 +26,11 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -140,6 +147,7 @@ fun SettingsItem(
     leadingIcon: (@Composable () -> Unit)? = null,
     trailingIcon: (@Composable () -> Unit)? = null,
     checked: Boolean? = null,
+    progress: Float? = null,
     onAction: () -> Unit
 ) {
     val containerColor = if (enabled) {
@@ -148,6 +156,14 @@ fun SettingsItem(
         MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
     }
     val contentAlpha = if (enabled) 1f else 0.38f
+
+    val clampedProgress = progress?.coerceIn(0f, 1f) ?: 0f
+    val animatedProgress by animateFloatAsState(
+        targetValue = clampedProgress,
+        animationSpec = tween(durationMillis = 500, easing = FastOutSlowInEasing),
+        label = "entranceProgress"
+    )
+    val progressColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
 
     Card(
         modifier = modifier
@@ -160,51 +176,64 @@ fun SettingsItem(
         enabled = enabled,
         onClick = { onAction() }
     ) {
-        val paddingValues = if (subtitle != null)
-            PaddingValues(16.dp)
-        else PaddingValues(horizontal = 16.dp, vertical = 12.dp)
-
-        Row(
-            modifier = Modifier.padding(paddingValues),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            leadingIcon?.let {
-                CompositionLocalProvider(
-                    LocalContentColor provides LocalContentColor.current.copy(alpha = contentAlpha)
-                ) {
-                    it()
-                }
-            }
-
-            Column(Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = contentAlpha)
-                )
-                subtitle?.let {
-                    Text(
-                        text = it,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = contentAlpha)
+        Box(
+            modifier = Modifier.drawBehind {
+                if (clampedProgress > 0f) {
+                    drawRect(
+                        color = progressColor,
+                        size = Size(
+                            width = size.width * animatedProgress,
+                            height = size.height
+                        )
                     )
                 }
             }
+        ) {
+            val paddingValues = if (subtitle != null) PaddingValues(16.dp)
+            else PaddingValues(horizontal = 16.dp, vertical = 12.dp)
 
-            checked?.let {
-                Switch(
-                    enabled = enabled,
-                    checked = it,
-                    onCheckedChange = { onAction() }
-                )
-            }
+            Row(
+                modifier = Modifier.padding(paddingValues),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                leadingIcon?.let {
+                    CompositionLocalProvider(
+                        LocalContentColor provides LocalContentColor.current.copy(alpha = contentAlpha)
+                    ) {
+                        it()
+                    }
+                }
 
-            trailingIcon?.let {
-                CompositionLocalProvider(
-                    LocalContentColor provides LocalContentColor.current.copy(alpha = contentAlpha)
-                ) {
-                    it()
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = contentAlpha)
+                    )
+                    subtitle?.let {
+                        Text(
+                            text = it,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = contentAlpha)
+                        )
+                    }
+                }
+
+                checked?.let {
+                    Switch(
+                        enabled = enabled,
+                        checked = it,
+                        onCheckedChange = { onAction() }
+                    )
+                }
+
+                trailingIcon?.let {
+                    CompositionLocalProvider(
+                        LocalContentColor provides LocalContentColor.current.copy(alpha = contentAlpha)
+                    ) {
+                        it()
+                    }
                 }
             }
         }
@@ -219,6 +248,7 @@ fun SettingsRadioItem(
     title: String,
     subtitle: String? = null,
     selected: Boolean,
+    progress: Float? = null,
     onAction: () -> Unit,
     hasError: Boolean
 ) {
@@ -228,6 +258,7 @@ fun SettingsRadioItem(
         itemPosition = itemPosition,
         title = title,
         subtitle = subtitle,
+        progress = progress,
         onAction = onAction,
         leadingIcon = {
             CompositionLocalProvider(
@@ -254,6 +285,7 @@ fun SettingsCheckboxItem(
     title: String,
     subtitle: String? = null,
     checked: Boolean,
+    progress: Float? = null,
     onAction: () -> Unit,
     hasError: Boolean
 ) {
@@ -263,6 +295,7 @@ fun SettingsCheckboxItem(
         itemPosition = itemPosition,
         title = title,
         subtitle = subtitle,
+        progress = progress,
         onAction = onAction,
         leadingIcon = {
             CompositionLocalProvider(

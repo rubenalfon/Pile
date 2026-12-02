@@ -30,6 +30,8 @@
     <string name="not_available">Not available</string>
     <string name="mb" translatable="false">MB</string>
     <string name="gb" translatable="false">GB</string>
+    <string name="grant">Grant</string>
+    <string name="no_thanks">No, thanks</string>
 
 
     <string name="new_pile">New Pile</string>
@@ -273,5 +275,23 @@
     <string name="import_error">Error importing data</string>
 
     <string name="open_source_licences">Open source licences</string>
-    <string name="no_downloaded_ocr_models">No language models downloaded</string>
+
+    <string name="no_downloaded_language_models">No models downloaded</string>
+    <string name="delete_model_title">Delete model?</string>
+    <string name="delete_model_body">This model will be removed from your device storage.</string>
+    <string name="delete_all_models">Delete all models</string>
+    <string name="delete_all_models_title">Delete all models?</string>
+    <string name="delete_all_models_body">All downloaded OCR and AI models will be removed from your device storage.</string>
+
+    <string name="notification_permission_title">Notification Permission</string>
+    <string name="notification_permission_rationale" >To see the download progress of AI models in the background, you can allow Pile to send notifications.</string>
+    <string name="notification_downloading_model">Downloading %1$s</string>
+    <string name="notification_downloaded_model">Downloaded %1$s</string>
+    <string name="notification_error_downloading_model">Error %1$s</string>
+
+    <string name="notification_channel_model_downloads">Model Downloads</string>
+    <string name="notification_downloading_progress">Downloading… %1$d%%</string>
+    <string name="notification_download_completed">Download completed</string>
+    <string name="notification_download_error_short">Error: %1$s</string>
+    <string name="notification_download_error_detail">Download failed: %1$s</string>
 </resources>

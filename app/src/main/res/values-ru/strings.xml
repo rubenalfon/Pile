@@ -26,6 +26,8 @@
     <string name="open_menu">Открыть меню</string>
     <string name="data">Данные</string>
     <string name="not_available">Недоступно</string>
+    <string name="grant">Разрешить</string>
+    <string name="no_thanks">Нет, спасибо</string>
 
 
     <string name="new_pile">Новая стопка</string>
@@ -264,5 +266,21 @@
     <string name="import_backup_dialog_message">Данные резервной копии будут объединены с текущими данными. Совпадающие элементы будут обновлены информацией из импортируемого файла.</string>
 
     <string name="open_source_licences">Лицензии открытого ПО</string>
-    <string name="no_downloaded_ocr_models">Нет скачанных языковых моделей</string>
+    <string name="no_downloaded_language_models">Нет скачанных моделей</string>
+    <string name="delete_model_title">Удалить модель?</string>
+    <string name="delete_model_body">Эта модель будет удалена из памяти вашего устройства.</string>
+    <string name="delete_all_models">Удалить все модели</string>
+    <string name="delete_all_models_title">Удалить все модели?</string>
+    <string name="delete_all_models_body">Все скачанные модели OCR и ИИ будут удалены из памяти вашего устройства.</string>
+    <string name="notification_permission_title">Разрешение на уведомления</string>
+    <string name="notification_permission_rationale">Чтобы видеть прогресс скачивания моделей ИИ в фоновом режиме, вы можете разрешить Pile отправлять уведомления.</string>
+    <string name="notification_downloading_model">Скачивание %1$s</string>
+    <string name="notification_downloaded_model">%1$s скачано</string>
+    <string name="notification_error_downloading_model">Ошибка %1$s</string>
+
+    <string name="notification_channel_model_downloads">Скачивание моделей</string>
+    <string name="notification_downloading_progress">Скачивание… %1$d%%</string>
+    <string name="notification_download_completed">Скачивание завершено</string>
+    <string name="notification_download_error_short">Ошибка: %1$s</string>
+    <string name="notification_download_error_detail">Ошибка скачивания: %1$s</string>
 </resources>

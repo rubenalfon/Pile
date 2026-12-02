@@ -3,10 +3,10 @@ package es.pile.features.editDocument.domain.useCases
 import es.pile.DocumentImage
 import es.pile.DocumentModel
 import es.pile.core.domain.models.DocumentStatusConstants
+import es.pile.core.domain.processing.DocumentProcessingService
 import es.pile.core.domain.repositories.DocumentImageRepository
 import es.pile.core.domain.repositories.DocumentModelRepository
 import es.pile.core.domain.repositories.FileRepository
-import es.pile.features.ocr.domain.schedulers.OcrService
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -22,7 +22,7 @@ class FinalizeDocumentUpdateUseCaseTest {
     private val fileRepository: FileRepository = mockk()
     private val documentModelRepository: DocumentModelRepository = mockk()
     private val documentImageRepository: DocumentImageRepository = mockk()
-    private val ocrService: OcrService = mockk(relaxed = true)
+    private val documentProcessingService: DocumentProcessingService = mockk(relaxed = true)
     @OptIn(ExperimentalCoroutinesApi::class)
     private val testDispatcher = UnconfinedTestDispatcher()
 
@@ -31,7 +31,7 @@ class FinalizeDocumentUpdateUseCaseTest {
         fileRepository,
         documentModelRepository,
         documentImageRepository,
-        ocrService
+        documentProcessingService
     )
 
     @Test
@@ -80,7 +80,7 @@ class FinalizeDocumentUpdateUseCaseTest {
         coVerify { fileRepository.deleteDocumentImage(FileRepository.StorageType.CACHE, docId, "newImg") }
         coVerify { fileRepository.deleteDocumentImage(FileRepository.StorageType.PERSISTENT, docId, "oldImg") }
         coVerify { documentModelRepository.updateDocumentModel(match { it.id == docId && it.title == "Updated Title" }) }
-        coVerify { ocrService.scheduleOcrExtraction(docId) }
+        coVerify { documentProcessingService.scheduleDocumentProcessing(docId) }
         coVerify { documentImageRepository.insertDocumentImage(match { it.id == "newImg" && !it.isDraft }) }
     }
 }

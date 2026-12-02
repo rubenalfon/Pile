@@ -26,6 +26,8 @@
     <string name="open_menu">मेन्यू खोलें</string>
     <string name="data">डेटा</string>
     <string name="not_available">उपलब्ध नहीं</string>
+    <string name="grant">अनुमति दें</string>
+    <string name="no_thanks">जी नहीं, धन्यवाद</string>
 
 
     <string name="new_pile">नया ढेर</string>
@@ -264,5 +266,21 @@
     <string name="import_backup_dialog_message">बैकअप डेटा आपके वर्तमान डेटा के साथ मिला दिया जाएगा। किसी भी मेल खाने वाले आइटम को आयात की गई फ़ाइल की जानकारी से अपडेट किया जाएगा。</string>
 
     <string name="open_source_licences">ओपन सोर्स लाइसेंस</string>
-    <string name="no_downloaded_ocr_models">कोई भाषा मॉडल डाउनलोड नहीं किया गया</string>
+    <string name="no_downloaded_language_models">कोई मॉडल डाउनलोड नहीं किया गया</string>
+    <string name="delete_model_title">मॉडल हटाएं?</string>
+    <string name="delete_model_body">यह मॉडल आपके डिवाइस स्टोरेज से हटा दिया जाएगा।</string>
+    <string name="delete_all_models">सभी मॉडल हटाएं</string>
+    <string name="delete_all_models_title">सभी मॉडल हटाएं?</string>
+    <string name="delete_all_models_body">सभी डाउनलोड किए गए OCR और AI मॉडल आपके डिवाइस स्टोरेज से हटा दिए जाएंगे।</string>
+    <string name="notification_permission_title">सूचना अनुमति</string>
+    <string name="notification_permission_rationale">बैकग्राउंड में AI मॉडल के डाउनलोड की प्रगति देखने के लिए, आप Pile को नोटिफिकेशन भेजने की अनुमति दे सकते हैं।</string>
+    <string name="notification_downloading_model">%1$s डाउनलोड हो रहा है</string>
+    <string name="notification_downloaded_model">%1$s डाउनलोड हो गया</string>
+    <string name="notification_error_downloading_model">त्रुटि %1$s</string>
+
+    <string name="notification_channel_model_downloads">मॉडल डाउनलोड</string>
+    <string name="notification_downloading_progress">डाउनलोड हो रहा है… %1$d%%</string>
+    <string name="notification_download_completed">डाउनलोड पूरा हुआ</string>
+    <string name="notification_download_error_short">त्रुटि: %1$s</string>
+    <string name="notification_download_error_detail">डाउनलोड विफल रहा: %1$s</string>
 </resources>

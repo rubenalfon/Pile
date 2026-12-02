@@ -2,10 +2,10 @@ package es.pile.features.editDocument.domain.useCases
 
 import es.pile.DocumentImage
 import es.pile.DocumentModel
+import es.pile.core.domain.processing.DocumentProcessingService
 import es.pile.core.domain.repositories.DocumentImageRepository
 import es.pile.core.domain.repositories.DocumentModelRepository
 import es.pile.core.domain.repositories.FileRepository
-import es.pile.features.ocr.domain.schedulers.OcrService
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -21,7 +21,7 @@ import java.time.LocalDateTime
  * 2. **File Cleanup**: Deletes images from PERSISTENT storage that were removed by the user
  *    during the current edit session.
  * 3. **Metadata Update**: Updates the [DocumentModel] in the database, refreshing the [DocumentModel.modificationDateTime].
- * 4. **OCR Extraction**: Schedules a background OCR task to process the finalized document.
+ * 4. **Document Processing**: Schedules a background processing task (OCR + LLM) for the finalized document.
  * 5. **Image Record Sync**: Inserts new image records (removing the draft flag) or updates existing ones.
  */
 class FinalizeDocumentUpdateUseCase(
@@ -29,7 +29,7 @@ class FinalizeDocumentUpdateUseCase(
     private val fileRepository: FileRepository,
     private val documentModelRepository: DocumentModelRepository,
     private val documentImageRepository: DocumentImageRepository,
-    private val ocrService: OcrService
+    private val documentProcessingService: DocumentProcessingService
 ) {
     /**
      * Executes the finalization process.
@@ -74,8 +74,8 @@ class FinalizeDocumentUpdateUseCase(
             documentModel.copy(modificationDateTime = LocalDateTime.now())
         )
 
-        // Schedule a  background OCR task to process the finalized document.
-        ocrService.scheduleOcrExtraction(documentModel.id)
+        // Schedule background processing (OCR + LLM) for the finalized document.
+        documentProcessingService.scheduleDocumentProcessing(documentModel.id)
 
         // Update image records
         imageList.forEach { image ->

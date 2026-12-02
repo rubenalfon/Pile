@@ -26,6 +26,8 @@
     <string name="open_menu">Menü öffnen</string>
     <string name="data">Daten</string>
     <string name="not_available">Nicht verfügbar</string>
+    <string name="grant">Zulassen</string>
+    <string name="no_thanks">Nein danke</string>
 
 
     <string name="new_pile">Neuer Pile</string>
@@ -264,5 +266,21 @@
     <string name="import_backup_dialog_message">Die Sicherungsdaten werden mit Ihren aktuellen Daten zusammengeführt. Übereinstimmende Elemente werden mit den Informationen aus der importierten Datei aktualisiert.</string>
 
     <string name="open_source_licences">Open-Source-Lizenzen</string>
-    <string name="no_downloaded_ocr_models">Keine Sprachmodelle heruntergeladen</string>
+    <string name="no_downloaded_language_models">Keine Modelle heruntergeladen</string>
+    <string name="delete_model_title">Modell löschen?</string>
+    <string name="delete_model_body">Dieses Modell wird vom Speicher Ihres Geräts entfernt.</string>
+    <string name="delete_all_models">Alle Modelle löschen</string>
+    <string name="delete_all_models_title">Alle Modelle löschen?</string>
+    <string name="delete_all_models_body">Alle heruntergeladenen OCR- und KI-Modelle werden vom Speicher Ihres Geräts entfernt.</string>
+    <string name="notification_permission_title">Benachrichtigungsberechtigung</string>
+    <string name="notification_permission_rationale">Um den Download-Fortschritt von KI-Modellen im Hintergrund zu sehen, können Sie Pile erlauben, Benachrichtigungen zu senden.</string>
+    <string name="notification_downloading_model">Herunterladen von %1$s</string>
+    <string name="notification_downloaded_model">%1$s heruntergeladen</string>
+    <string name="notification_error_downloading_model">Fehler %1$s</string>
+
+    <string name="notification_channel_model_downloads">Modell-Downloads</string>
+    <string name="notification_downloading_progress">Wird heruntergeladen… %1$d%%</string>
+    <string name="notification_download_completed">Download abgeschlossen</string>
+    <string name="notification_download_error_short">Fehler: %1$s</string>
+    <string name="notification_download_error_detail">Download fehlgeschlagen: %1$s</string>
 </resources>

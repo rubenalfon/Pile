@@ -32,7 +32,6 @@ class SettingsOverviewViewModel(
                         isLoading = false,
                         theme = userSettings.theme,
                         isMaterialColor = userSettings.isMaterialColor,
-                        selectedModel = userSettings.selectedModel,
                         imageResolution = userSettings.imageResolution,
                         isBackupSupported = backupRepository.availableProviders.isNotEmpty()
                     )

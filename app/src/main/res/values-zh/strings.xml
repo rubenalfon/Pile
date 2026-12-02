@@ -26,6 +26,8 @@
     <string name="open_menu">打开菜单</string>
     <string name="data">数据</string>
     <string name="not_available">不可用</string>
+    <string name="grant">允许</string>
+    <string name="no_thanks">不，谢谢</string>
 
 
     <string name="new_pile">新建堆叠</string>
@@ -264,5 +266,21 @@
     <string name="import_backup_dialog_message">备份数据将与您当前的数据合并。任何匹配的项都将更新为导入文件中的信息。</string>
 
     <string name="open_source_licences">开源许可证</string>
-    <string name="no_downloaded_ocr_models">没有下载的语言模型</string>
+    <string name="no_downloaded_language_models">未下载任何模型</string>
+    <string name="delete_model_title">删除模型？</string>
+    <string name="delete_model_body">此模型将从您的设备存储空间中移除。</string>
+    <string name="delete_all_models">删除所有模型</string>
+    <string name="delete_all_models_title">删除所有模型？</string>
+    <string name="delete_all_models_body">所有已下载的 OCR 和 AI 模型都将从您的设备存储空间中移除。</string>
+    <string name="notification_permission_title">通知权限</string>
+    <string name="notification_permission_rationale">要在后台查看 AI 模型的下载进度，您可以允许 Pile 发送通知。</string>
+    <string name="notification_downloading_model">正在下载 %1$s</string>
+    <string name="notification_downloaded_model">已下载 %1$s</string>
+    <string name="notification_error_downloading_model">错误 %1$s</string>
+
+    <string name="notification_channel_model_downloads">模型下载</string>
+    <string name="notification_downloading_progress">正在下载… %1$d%%</string>
+    <string name="notification_download_completed">下载完成</string>
+    <string name="notification_download_error_short">错误：%1$s</string>
+    <string name="notification_download_error_detail">下载失败：%1$s</string>
 </resources>

@@ -26,6 +26,8 @@
     <string name="open_menu">Obrir menú</string>
     <string name="data">Dades</string>
     <string name="not_available">No disponible</string>
+    <string name="grant">Concedir</string>
+    <string name="no_thanks">No, gràcies</string>
 
 
     <string name="new_pile">Nova pila</string>
@@ -264,5 +266,21 @@
     <string name="import_backup_dialog_message">Les dades de la còpia de seguretat es combinaran amb les dades actuals. Si hi ha elements duplicats, s’actualitzaran amb la informació del fitxer importat.</string>
 
     <string name="open_source_licences">Llicències de codi obert</string>
-    <string name="no_downloaded_ocr_models">Cap model d\'idioma descarregat</string>
+    <string name="no_downloaded_language_models">Cap model baixat</string>
+    <string name="delete_model_title">Vols eliminar el model?</string>
+    <string name="delete_model_body">Aquest model s\'eliminarà de l\'emmagatzematge del teu dispositiu.</string>
+    <string name="delete_all_models">Eliminar tots els models</string>
+    <string name="delete_all_models_title">Vols eliminar tots els models?</string>
+    <string name="delete_all_models_body">Tots els models d\'OCR i d\'IA baixats s\'eliminaran de l\'emmagatzematge del teu dispositiu.</string>
+    <string name="notification_permission_title">Permís de notificació</string>
+    <string name="notification_permission_rationale">Per veure el progrés de baixada dels models d\'IA en segon pla, pots permetre que Pile t\'enviï notificacions.</string>
+    <string name="notification_downloading_model">Descarregant %1$s</string>
+    <string name="notification_downloaded_model">Descarregat %1$s</string>
+    <string name="notification_error_downloading_model">Error %1$s</string>
+
+    <string name="notification_channel_model_downloads">Descàrregues de models</string>
+    <string name="notification_downloading_progress">Descarregant… %1$d%%</string>
+    <string name="notification_download_completed">Descàrrega completada</string>
+    <string name="notification_download_error_short">Error: %1$s</string>
+    <string name="notification_download_error_detail">Ha fallat la descàrrega: %1$s</string>
 </resources>

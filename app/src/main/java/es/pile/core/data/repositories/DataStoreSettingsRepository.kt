@@ -49,9 +49,9 @@ class DataStoreSettingsRepository(
         }
     }
 
-    override suspend fun updateSelectedModel(model: String?) {
+    override suspend fun updateSelectedLlmModelId(modelId: String?) {
         withContext(ioDispatcher) {
-            dataStore.updateData { it.copy(selectedModel = model) }
+            dataStore.updateData { it.copy(selectedLlmModelId = modelId) }
         }
     }
 

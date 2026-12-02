@@ -47,11 +47,11 @@ interface SettingsRepository {
     suspend fun updateLocalAi(enable: Boolean)
 
     /**
-     * Updates the selected language model for local AI.
+     * Updates the selected language model ID for local AI.
      *
-     * @param model The new language model to be used.
+     * @param modelId The ID of the new language model to be used.
      */
-    suspend fun updateSelectedModel(model: String?)
+    suspend fun updateSelectedLlmModelId(modelId: String?)
 
     /**
      * Updates the selected OCR model groups.

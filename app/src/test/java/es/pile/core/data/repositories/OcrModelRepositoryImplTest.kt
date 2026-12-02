@@ -1,9 +1,11 @@
 package es.pile.core.data.repositories
 
 import android.content.Context
+import es.pile.core.data.download.ModelDownloadCoordinator
 import es.pile.core.domain.models.DownloadState
 import es.pile.core.domain.models.UserSettings
 import es.pile.core.domain.repositories.SettingsRepository
+import es.pile.core.utils.DownloadNotificationHelper
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -25,10 +27,18 @@ class OcrModelRepositoryImplTest {
 
     @Test
     fun testDownload() = runTest(testDispatcher) {
-        val context = mockk<Context>()
+        val notificationHelper = mockk<DownloadNotificationHelper>(relaxed = true)
+        val downloadCoordinator = ModelDownloadCoordinator(
+            notificationHelper = notificationHelper,
+            ioDispatcher = testDispatcher
+        )
+
+        val context = mockk<Context>(relaxed = true)
         val filesDir = File(System.getProperty("java.io.tmpdir"), "pile_test")
         filesDir.mkdirs()
         every { context.filesDir } returns filesDir
+        val notificationManager = mockk<android.app.NotificationManager>(relaxed = true)
+        every { context.getSystemService(Context.NOTIFICATION_SERVICE) } returns notificationManager
 
         val userSettingsFlow = MutableStateFlow(UserSettings())
         val settingsRepository = mockk<SettingsRepository>()
@@ -37,10 +47,15 @@ class OcrModelRepositoryImplTest {
             userSettingsFlow.value = userSettingsFlow.value.copy(selectedOcrModelGroups = firstArg())
         }
 
+        val fileDownloader = mockk<es.pile.core.data.download.HttpFileDownloader>()
+        coEvery { fileDownloader.downloadFile(any(), any(), any()) } returns Unit
+
         val repository = OcrModelRepositoryImpl(
             appContext = context,
             settingsRepository = settingsRepository,
+            fileDownloader = fileDownloader,
             ioDispatcher = testDispatcher,
+            downloadCoordinator = downloadCoordinator,
             externalScope = testScope
         )
 

@@ -26,6 +26,8 @@
     <string name="open_menu">メニューを開く</string>
     <string name="data">データ</string>
     <string name="not_available">利用不可</string>
+    <string name="grant">許可する</string>
+    <string name="no_thanks">いいえ</string>
 
 
     <string name="new_pile">新規パイル</string>
@@ -264,5 +266,21 @@
     <string name="import_backup_dialog_message">バックアップデータは現在のデータと統合されます。一致する項目はインポートされたファイルの情報で更新されます。</string>
 
     <string name="open_source_licences">オープンソースライセンス</string>
-    <string name="no_downloaded_ocr_models">ダウンロードされた言語モデルはありません</string>
+    <string name="no_downloaded_language_models">ダウンロードされたモデルはありません</string>
+    <string name="delete_model_title">モデルを削除しますか？</string>
+    <string name="delete_model_body">このモデルはデバイスストレージから削除されます。</string>
+    <string name="delete_all_models">すべてのモデルを削除</string>
+    <string name="delete_all_models_title">すべてのモデルを削除しますか？</string>
+    <string name="delete_all_models_body">ダウンロードされたすべてのOCRおよびAIモデルがデバイスストレージから削除されます。</string>
+    <string name="notification_permission_title">通知の権限</string>
+    <string name="notification_permission_rationale">バックグラウンドでのAIモデルのダウンロードの進捗状況を確認するには、Pileに通知の送信を許可できます。</string>
+    <string name="notification_downloading_model">%1$s をダウンロード中</string>
+    <string name="notification_downloaded_model">%1$s のダウンロード完了</string>
+    <string name="notification_error_downloading_model">エラー %1$s</string>
+
+    <string name="notification_channel_model_downloads">モデルのダウンロード</string>
+    <string name="notification_downloading_progress">ダウンロード中… %1$d%%</string>
+    <string name="notification_download_completed">ダウンロード完了</string>
+    <string name="notification_download_error_short">エラー: %1$s</string>
+    <string name="notification_download_error_detail">ダウンロードに失敗しました: %1$s</string>
 </resources>

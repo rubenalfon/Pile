@@ -202,6 +202,9 @@ dependencies {
     // Logging
     implementation(libs.napier)
 
+    // LLM Litert
+    implementation(libs.litertlm.android)
+
     // Google Drive & Auth (Full flavor only)
     "fullImplementation"(libs.google.play.services.auth)
     "fullImplementation"(libs.androidx.credentials)

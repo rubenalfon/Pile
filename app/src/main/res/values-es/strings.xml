@@ -26,6 +26,8 @@
     <string name="open_menu">Abrir menú</string>
     <string name="data">Datos</string>
     <string name="not_available">No disponible</string>
+    <string name="grant">Conceder</string>
+    <string name="no_thanks">No, gracias</string>
 
 
     <string name="new_pile">Nueva pila</string>
@@ -264,5 +266,21 @@
     <string name="import_backup_dialog_message">Los datos de la copia de seguridad se combinarán con los datos actuales. Si existen elementos duplicados, se actualizarán con la información del archivo importado.</string>
 
     <string name="open_source_licences">Licencias de código abierto</string>
-    <string name="no_downloaded_ocr_models">Ningún modelo de idioma descargado</string>
+    <string name="no_downloaded_language_models">Ningún modelo descargado</string>
+    <string name="delete_model_title">¿Eliminar modelo?</string>
+    <string name="delete_model_body">Este modelo se eliminará del almacenamiento de tu dispositivo.</string>
+    <string name="delete_all_models">Eliminar todos los modelos</string>
+    <string name="delete_all_models_title">¿Eliminar todos los modelos?</string>
+    <string name="delete_all_models_body">Todos los modelos de OCR e IA descargados se eliminarán del almacenamiento de tu dispositivo.</string>
+    <string name="notification_permission_title">Permiso de notificaciones</string>
+    <string name="notification_permission_rationale">Si quieres ver el progreso de descarga de los modelos de IA en segundo plano, puedes permitir a Pile que te envíe notificaciones.</string>
+    <string name="notification_downloading_model">Descargando %1$s</string>
+    <string name="notification_downloaded_model">Descargado %1$s</string>
+    <string name="notification_error_downloading_model">Error %1$s</string>
+
+    <string name="notification_channel_model_downloads">Descargas de modelos</string>
+    <string name="notification_downloading_progress">Descargando… %1$d%%</string>
+    <string name="notification_download_completed">Descarga completada</string>
+    <string name="notification_download_error_short">Error: %1$s</string>
+    <string name="notification_download_error_detail">Descarga fallida: %1$s</string>
 </resources>
