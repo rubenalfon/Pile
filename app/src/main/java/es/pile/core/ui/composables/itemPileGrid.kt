@@ -1,8 +1,8 @@
 package es.pile.core.ui.composables
 
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
@@ -12,14 +12,14 @@ import es.pile.R
 import java.time.LocalDateTime
 
 
-@OptIn(ExperimentalLayoutApi::class)
 fun LazyListScope.itemPileGrid(
     piles: List<PileModel>,
     availableWidth: Dp,
     coloredPileIds: List<String>,
     onPileClick: (id: String) -> Unit = {},
     onNewPileClick: (() -> Unit)? = null,
-    backgroundColor: Color = Color.Transparent
+    backgroundColor: Color = Color.Transparent,
+    itemModifier: Modifier = Modifier
 ) {
     val addPile = PileModel(
         id = "0",
@@ -43,7 +43,7 @@ fun LazyListScope.itemPileGrid(
             if (pileModel != addPile) {
                 Pile(
                     pileModel = pileModel,
-                    modifier = modifier.fillMaxHeight(),
+                    modifier = modifier.fillMaxHeight().then(itemModifier),
                     onClick = onPileClick,
                     isColored = coloredPileIds.contains(pileModel.id)
                 )
@@ -56,7 +56,7 @@ fun LazyListScope.itemPileGrid(
                         colorNumber = null,
                         modificationDateTime = LocalDateTime.now()
                     ),
-                    modifier = modifier.fillMaxHeight(),
+                    modifier = modifier.fillMaxHeight().then(itemModifier),
                     onClick = { onNewPileClick?.invoke() },
                     isColored = false
                 )

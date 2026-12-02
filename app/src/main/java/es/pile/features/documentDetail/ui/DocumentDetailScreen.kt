@@ -20,16 +20,23 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -41,6 +48,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
@@ -48,8 +56,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FloatingActionButton
@@ -62,6 +68,7 @@ import androidx.compose.material3.IconButtonDefaults.smallContainerSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -93,6 +100,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -110,8 +118,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import es.pile.DocumentModel
 import es.pile.PileModel
 import es.pile.R
-import es.pile.core.domain.models.DocumentDetail
-import es.pile.core.domain.models.StringDetail
 import es.pile.core.ui.composables.AlertNewPile
 import es.pile.core.ui.composables.LoadingAlert
 import es.pile.core.ui.composables.LoadingWrapper
@@ -119,8 +125,11 @@ import es.pile.core.ui.composables.Pile
 import es.pile.core.ui.composables.SelectPilesBottomSheet
 import es.pile.core.ui.composables.SwipeBox
 import es.pile.core.ui.theme.PileTheme
+import es.pile.core.ui.util.entranceTransition
+import es.pile.core.ui.util.rememberStaggeredEntranceProgress
 import es.pile.features.documentDetail.ui.composables.SectionTitleBar
 import es.pile.features.documentDetail.ui.composables.SimpleTextField
+import es.pile.features.documentDetail.ui.models.DetailItemUiState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
@@ -182,7 +191,7 @@ fun DocumentDetailPreview() {
         documentPileModels = listOf(
             PileModel("1", "Pilas", "icon", 0xFF0000L, LocalDateTime.now())
         ),
-        localDocumentDetails = emptyList(),
+        detailItems = emptyList(),
         pageCacheKeys = listOf("key1")
     )
 
@@ -198,7 +207,7 @@ fun DocumentDetailPreview() {
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DocumentDetailContent(
     modifier: Modifier = Modifier,
@@ -207,12 +216,19 @@ private fun DocumentDetailContent(
     onEvent: (DocumentDetailEvent) -> Unit,
     navigateToPileDetail: (pileId: String) -> Unit,
     navigateToEditDocument: (documentId: String) -> Unit,
-    popBackStack: () -> Unit,
+    popBackStack: () -> Unit
 ) {
     var showRenameDocumentAlert by rememberSaveable { mutableStateOf(false) }
     var showDeleteDocumentAlert by rememberSaveable { mutableStateOf(false) }
     var showDocumentPilesBottomSheet by rememberSaveable { mutableStateOf(false) }
     var showNewPileAlert by rememberSaveable { mutableStateOf(false) }
+
+    val contentKey = state.documentModel?.id
+    val pagerProgress = rememberStaggeredEntranceProgress(sectionIndex = 0, triggerKey = contentKey)
+    val detailsProgress = rememberStaggeredEntranceProgress(sectionIndex = 1, triggerKey = contentKey)
+    val noteProgress = rememberStaggeredEntranceProgress(sectionIndex = 2, triggerKey = contentKey)
+    val pilesProgress = rememberStaggeredEntranceProgress(sectionIndex = 3, triggerKey = contentKey)
+    val metaProgress = rememberStaggeredEntranceProgress(sectionIndex = 4, triggerKey = contentKey)
 
     val focusManager = LocalFocusManager.current
     val hapticFeedback = LocalHapticFeedback.current
@@ -253,9 +269,7 @@ private fun DocumentDetailContent(
     }
 
     Scaffold(
-        contentWindowInsets = WindowInsets.displayCutout,
         modifier = modifier
-            .fillMaxSize()
             .clickable(
                 indication = null,
                 interactionSource = remember { MutableInteractionSource() }
@@ -263,6 +277,7 @@ private fun DocumentDetailContent(
                 onEvent(DocumentDetailEvent.OnUpdateEditingMode(false))
                 focusManager.clearFocus()
             },
+        contentWindowInsets = ScaffoldDefaults.contentWindowInsets.only(WindowInsetsSides.Horizontal),
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
             ScreenTopAppBar(
@@ -277,7 +292,10 @@ private fun DocumentDetailContent(
                 enter = fadeIn(), exit = fadeOut()
             ) {
                 ToolBar(
-                    modifier = Modifier.padding(WindowInsets.navigationBars.asPaddingValues()),
+                    modifier = Modifier.padding(
+                        WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)
+                            .asPaddingValues()
+                    ),
                     showEditDocument = !(state.documentModel?.isIncomingPdf ?: true),
                     onRenameDocument = {
                         onEvent(DocumentDetailEvent.OnUpdateEditingMode(false))
@@ -314,17 +332,29 @@ private fun DocumentDetailContent(
         },
         snackbarHost = {
             SnackbarHost(hostState = snackbarHostState)
-        },
+        }
     ) { innerPadding ->
-        Box(Modifier.padding(innerPadding)) {
-            LoadingWrapper(state.documentModel == null || state.documentPileModels == null) {
+        LoadingWrapper(state.documentModel == null || state.documentPileModels == null) {
+            val layoutDirection = LocalLayoutDirection.current
+
+            Box(
+                Modifier
+                    .padding(
+                        top = innerPadding.calculateTopPadding(),
+                        start = innerPadding.calculateStartPadding(layoutDirection),
+                        end = innerPadding.calculateEndPadding(layoutDirection)
+                    )
+                    .consumeWindowInsets(innerPadding)
+                    .imePadding()
+                    .fillMaxSize()
+            ) {
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
                     state = lazyListState,
                     horizontalAlignment = Alignment.Start
                 ) {
                     item {
                         ImagePager(
+                            modifier = Modifier.entranceTransition(pagerProgress),
                             bitmapCache = bitmapCache,
                             pageCacheKeys = state.pageCacheKeys,
                             onLoadBitmap = {
@@ -341,7 +371,8 @@ private fun DocumentDetailContent(
 
                     documentDetailsSection(
                         reorderableLazyListState = reorderableLazyListState,
-                        documentDetails = state.localDocumentDetails,
+                        documentDetails = state.detailItems,
+                        detailsProgress = detailsProgress,
                         isEditingMode = state.isDetailsEditing,
                         updateEditingMode = {
                             focusManager.clearFocus()
@@ -359,20 +390,18 @@ private fun DocumentDetailContent(
                                         duration = SnackbarDuration.Long
                                     )
                                 when (result) {
-                                    SnackbarResult.ActionPerformed -> { // Undo
-                                        val action = DetailsActionEvent.OnRestore
+                                    SnackbarResult.ActionPerformed -> {
                                         onEvent(
                                             DocumentDetailEvent.OnUpdateDetails(
-                                                action
+                                                DetailsActionEvent.OnRestore
                                             )
                                         )
                                     }
 
                                     SnackbarResult.Dismissed -> {
-                                        val action = DetailsActionEvent.OnPurge
                                         onEvent(
                                             DocumentDetailEvent.OnUpdateDetails(
-                                                action
+                                                DetailsActionEvent.OnPurge
                                             )
                                         )
                                     }
@@ -385,10 +414,8 @@ private fun DocumentDetailContent(
 
                     item {
                         DocumentNoteSection(
-                            documentModel = state.documentModel,
-                            onUpdateDocumentNote = {
-                                onEvent(DocumentDetailEvent.OnUpdateNote(it))
-                            },
+                            modifier = Modifier.entranceTransition(noteProgress),
+                            noteState = state.noteState,
                             onFocused = {
                                 onEvent(DocumentDetailEvent.OnUpdateEditingMode(false))
                             }
@@ -399,6 +426,7 @@ private fun DocumentDetailContent(
 
                     documentPilesSection(
                         documentPileModels = state.documentPileModels ?: emptyList(),
+                        pilesProgress = pilesProgress,
                         onPileClick = {
                             onEvent(DocumentDetailEvent.OnUpdateEditingMode(false))
                             focusManager.clearFocus()
@@ -416,13 +444,25 @@ private fun DocumentDetailContent(
                     item {
                         if (state.documentModel != null) {
                             AddedSection(
+                                modifier = Modifier.entranceTransition(metaProgress),
                                 creationDate = state.documentModel.creationDateTime,
                                 modificationDate = state.documentModel.modificationDateTime
                             )
                         }
                     }
 
-                    item { Spacer(Modifier.height(140.dp)) }
+                    item {
+                        val isImeVisible = WindowInsets.isImeVisible
+
+                        val extraPadding by animateDpAsState(
+                            targetValue = if (isImeVisible) 50.dp
+                            else WindowInsets.navigationBars.asPaddingValues()
+                                .calculateBottomPadding() + 100.dp,
+                            label = "spacerHeightAnimation"
+                        )
+
+                        Spacer(Modifier.height(extraPadding))
+                    }
                 }
             }
         }
@@ -479,7 +519,6 @@ private fun DocumentDetailContent(
 }
 
 @Composable
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 private fun ScreenTopAppBar(
     modifier: Modifier = Modifier,
     title: String,
@@ -514,7 +553,6 @@ private fun ScreenTopAppBar(
     )
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ImagePager(
     modifier: Modifier = Modifier,
@@ -524,9 +562,7 @@ private fun ImagePager(
     onClick: () -> Unit
 ) {
     val pageCount = pageCacheKeys.size
-
     val pagerState = rememberPagerState(pageCount = { pageCount })
-
     var isPageNumberVisible by remember { mutableStateOf(false) }
 
     LaunchedEffect(key1 = pagerState.currentPage) {
@@ -601,7 +637,8 @@ private fun ImagePager(
 
 private fun LazyListScope.documentDetailsSection(
     reorderableLazyListState: ReorderableLazyListState,
-    documentDetails: List<DocumentDetail>?,
+    documentDetails: List<DetailItemUiState>,
+    detailsProgress: Float,
     isEditingMode: Boolean,
     updateEditingMode: (state: Boolean) -> Unit,
     onEvent: (event: DetailsActionEvent) -> Unit
@@ -609,7 +646,9 @@ private fun LazyListScope.documentDetailsSection(
     item {
         SectionTitleBar(
             title = stringResource(R.string.details),
-            modifier = Modifier.padding(horizontal = 16.dp),
+            modifier = Modifier
+                .padding(horizontal = 16.dp)
+                .entranceTransition(detailsProgress),
             onButtonCLick = {
                 updateEditingMode.invoke(!isEditingMode)
             },
@@ -617,10 +656,11 @@ private fun LazyListScope.documentDetailsSection(
         )
     }
 
-    if (documentDetails.isNullOrEmpty()) {
+    if (documentDetails.isEmpty()) {
         item {
             Card(
                 modifier = Modifier
+                    .entranceTransition(detailsProgress)
                     .padding(horizontal = 16.dp)
                     .fillMaxWidth()
                     .clip(CardDefaults.shape)
@@ -651,9 +691,11 @@ private fun LazyListScope.documentDetailsSection(
                     onDelete = { onEvent(DetailsActionEvent.OnRemove(index)) },
                     contentPaddingValues = PaddingValues(horizontal = 16.dp),
                     enabled = isEditingMode,
-                    modifier = Modifier.padding(bottom = if (index != documentDetails.size - 1) 2.dp else 0.dp)
+                    modifier = Modifier
+                        .entranceTransition(detailsProgress)
+                        .padding(bottom = if (index != documentDetails.size - 1) 2.dp else 0.dp)
                 ) {
-                    if (documentDetail !is StringDetail) return@SwipeBox
+                    if (documentDetail !is DetailItemUiState.Text) return@SwipeBox
                     DocumentDetailItem(
                         documentDetail = documentDetail,
                         index = index,
@@ -665,17 +707,7 @@ private fun LazyListScope.documentDetailsSection(
                         onMove = { from, to ->
                             onEvent(DetailsActionEvent.OnIndexMove(from, to))
                         },
-                        onTextChange = { newName, newValue ->
-                            onEvent(
-                                DetailsActionEvent.OnUpdateText(
-                                    documentDetail.id,
-                                    newName,
-                                    newValue
-                                )
-                            )
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
             }
@@ -686,7 +718,8 @@ private fun LazyListScope.documentDetailsSection(
         AnimatedVisibility(
             visible = isEditingMode,
             enter = expandVertically() + fadeIn(),
-            exit = shrinkVertically() + fadeOut()
+            exit = shrinkVertically() + fadeOut(),
+            modifier = Modifier.entranceTransition(detailsProgress)
         ) {
             Button(
                 onClick = {
@@ -713,7 +746,7 @@ private fun LazyListScope.documentDetailsSection(
 
 @Composable
 private fun ReorderableCollectionItemScope.DocumentDetailItem(
-    documentDetail: StringDetail,
+    documentDetail: DetailItemUiState.Text,
     index: Int,
     isDragging: Boolean,
     isFirstItem: Boolean,
@@ -721,7 +754,6 @@ private fun ReorderableCollectionItemScope.DocumentDetailItem(
     isEditingMode: Boolean,
     onUpdateEditingMode: (Boolean) -> Unit,
     onMove: (from: Int, to: Int) -> Unit,
-    onTextChange: (newName: String, newValue: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val topCornersDp by animateDpAsState(
@@ -819,10 +851,7 @@ private fun ReorderableCollectionItemScope.DocumentDetailItem(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             SimpleTextField(
-                value = documentDetail.name,
-                onValueChange = { newText ->
-                    onTextChange(newText, documentDetail.value)
-                },
+                state = documentDetail.nameState,
                 modifier = Modifier,
                 textStyle = MaterialTheme.typography.bodyMedium.copy(color = contentColor),
                 cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
@@ -834,10 +863,7 @@ private fun ReorderableCollectionItemScope.DocumentDetailItem(
             Spacer(Modifier.weight(1f))
 
             SimpleTextField(
-                value = documentDetail.value,
-                onValueChange = { newText ->
-                    onTextChange(documentDetail.name, newText)
-                },
+                state = documentDetail.valueState,
                 textStyle = MaterialTheme.typography.bodyMedium.copy(
                     color = contentColor
                 ),
@@ -853,9 +879,9 @@ private fun ReorderableCollectionItemScope.DocumentDetailItem(
 
 @Composable
 private fun DocumentNoteSection(
-    documentModel: DocumentModel?,
-    onUpdateDocumentNote: (newText: String) -> Unit,
-    onFocused: () -> Unit = {},
+    modifier: Modifier = Modifier,
+    noteState: TextFieldState,
+    onFocused: () -> Unit = {}
 ) {
     var isFocused by rememberSaveable { mutableStateOf(false) }
 
@@ -868,62 +894,30 @@ private fun DocumentNoteSection(
         label = "contentColor"
     )
 
-    var unsavedDocumentNoteDetail by rememberSaveable {
-        mutableStateOf(
-            documentModel?.documentNote ?: ""
+    Column(modifier = modifier.fillMaxWidth()) {
+        SectionTitleBar(
+            title = stringResource(R.string.note),
+            modifier = Modifier.padding(horizontal = 16.dp)
         )
-    }
 
-    LaunchedEffect(documentModel?.documentNote) {
-        if (!isFocused) {
-            unsavedDocumentNoteDetail = documentModel?.documentNote ?: ""
-        }
-    }
-
-    LaunchedEffect(unsavedDocumentNoteDetail) {
-        delay(200.milliseconds)
-
-        if (unsavedDocumentNoteDetail == (documentModel?.documentNote ?: "")) return@LaunchedEffect
-
-        onUpdateDocumentNote.invoke(unsavedDocumentNoteDetail)
-    }
-
-    SectionTitleBar(
-        title = stringResource(R.string.note),
-        modifier = Modifier.padding(horizontal = 16.dp)
-    )
-
-    Card(
-        modifier = Modifier
-            .padding(horizontal = 16.dp)
-            .fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = containerColor,
-            contentColor = contentColor
-        ),
-        shape = RoundedCornerShape(12.dp)
-    ) {
-        Box(
+        Card(
             modifier = Modifier
-                .padding(16.dp)
-                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+                .fillMaxWidth(),
+            colors = CardDefaults.cardColors(
+                containerColor = containerColor,
+                contentColor = contentColor
+            ),
+            shape = RoundedCornerShape(12.dp)
         ) {
             SimpleTextField(
-                value = unsavedDocumentNoteDetail,
-                onValueChange = { newText ->
-                    unsavedDocumentNoteDetail = newText
-                },
+                state = noteState,
                 modifier = Modifier
+                    .padding(16.dp)
                     .fillMaxWidth()
                     .onFocusChanged { focusState ->
                         isFocused = focusState.isFocused
-                        if (isFocused) {
-                            onFocused()
-                        } else {
-                            if (unsavedDocumentNoteDetail != (documentModel?.documentNote ?: "")) {
-                                onUpdateDocumentNote.invoke(unsavedDocumentNoteDetail)
-                            }
-                        }
+                        if (isFocused) onFocused()
                     },
                 textStyle = MaterialTheme.typography.bodyMedium.copy(
                     color = MaterialTheme.colorScheme.onSurface
@@ -936,6 +930,7 @@ private fun DocumentNoteSection(
 
 private fun LazyListScope.documentPilesSection(
     documentPileModels: List<PileModel>,
+    pilesProgress: Float,
     onPileClick: (pileId: String) -> Unit,
     onEditDocumentPiles: () -> Unit
 ) {
@@ -943,7 +938,9 @@ private fun LazyListScope.documentPilesSection(
         SectionTitleBar(
             title = stringResource(R.string.piles),
             onButtonCLick = onEditDocumentPiles,
-            modifier = Modifier.padding(horizontal = 16.dp)
+            modifier = Modifier
+                .padding(horizontal = 16.dp)
+                .entranceTransition(pilesProgress)
         )
     }
 
@@ -965,6 +962,7 @@ private fun LazyListScope.documentPilesSection(
         Pile(
             pileModel = pileModel,
             modifier = Modifier
+                .entranceTransition(pilesProgress)
                 .animateItem()
                 .padding(horizontal = 16.dp)
                 .fillMaxWidth(),
@@ -984,7 +982,10 @@ private fun LazyListScope.documentPilesSection(
     }
 
     item {
-        AnimatedVisibility(documentPileModels.isEmpty()) {
+        AnimatedVisibility(
+            visible = documentPileModels.isEmpty(),
+            modifier = Modifier.entranceTransition(pilesProgress)
+        ) {
             Card(
                 modifier = Modifier
                     .padding(horizontal = 16.dp)
@@ -1022,7 +1023,9 @@ private fun AddedSection(
 
     Column(
         verticalArrangement = Arrangement.spacedBy(4.dp),
-        modifier = modifier.padding(horizontal = 16.dp).padding(start = 8.dp)
+        modifier = modifier
+            .padding(horizontal = 16.dp)
+            .padding(start = 8.dp)
     ) {
         Text(
             text = stringResource(
@@ -1046,7 +1049,6 @@ private fun AddedSection(
 }
 
 @Composable
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 private fun ToolBar(
     modifier: Modifier = Modifier,
     showEditDocument: Boolean,
@@ -1106,7 +1108,6 @@ private fun ToolBar(
         }
     }
 }
-
 
 @Composable
 private fun AlertRenameDocument(
@@ -1188,7 +1189,6 @@ private fun AlertRenameDocument(
     )
 }
 
-
 @Composable
 private fun AlertDeleteDocument(
     modifier: Modifier = Modifier,
@@ -1205,7 +1205,6 @@ private fun AlertDeleteDocument(
         modifier = modifier,
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.delete_document_alert_title)) },
-
         text = {
             Text(stringResource(R.string.delete_document_alert_body))
         },

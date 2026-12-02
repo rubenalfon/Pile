@@ -2,6 +2,7 @@ package es.pile.features.addDocument.ui
 
 import android.graphics.Bitmap
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -9,14 +10,22 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -25,8 +34,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -35,6 +42,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MediumFloatingActionButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults.topAppBarColors
@@ -69,12 +77,14 @@ import es.pile.core.ui.composables.AlertNewPile
 import es.pile.core.ui.composables.KeyboardAware
 import es.pile.core.ui.composables.LoadingWrapper
 import es.pile.core.ui.composables.itemPileGrid
+import es.pile.core.ui.util.entranceTransition
+import es.pile.core.ui.util.rememberStaggeredEntranceProgress
 import kotlinx.coroutines.delay
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 import kotlin.time.Duration.Companion.milliseconds
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AddDocumentScreen(
     modifier: Modifier = Modifier,
@@ -130,13 +140,30 @@ fun AddDocumentScreen(
 
     KeyboardAware {
         Scaffold(
-            modifier = modifier,
+            modifier = modifier
+                .clickable(
+                    indication = null,
+                    interactionSource = remember { MutableInteractionSource() }
+                ) {
+                    focusManager.clearFocus()
+                },
+            contentWindowInsets = ScaffoldDefaults.contentWindowInsets.only(WindowInsetsSides.Horizontal),
             containerColor = MaterialTheme.colorScheme.surface,
             topBar = {
                 ScreenTopAppBar(popBackStack = popBackStack)
             },
             floatingActionButton = {
+                val isImeVisible = WindowInsets.isImeVisible
+
+                val fabBottomPadding by animateDpAsState(
+                    targetValue = if (isImeVisible) 16.dp
+                    else WindowInsets.navigationBars.asPaddingValues()
+                        .calculateBottomPadding(),
+                    label = "fabBottomPaddingAnimation"
+                )
+
                 MediumFloatingActionButton(
+                    modifier = Modifier.padding(bottom = fabBottomPadding, end = 16.dp),
                     onClick = { viewModel.handleEvent(AddDocumentEvent.OnSaveDocument) },
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer
@@ -153,6 +180,11 @@ fun AddDocumentScreen(
             ) {
                 val colorScheme = MaterialTheme.colorScheme
                 val layoutDirection = LocalLayoutDirection.current
+                
+                val triggerKey = state.documentModel?.id
+                val imageProgress = rememberStaggeredEntranceProgress(0, triggerKey)
+                val textProgress = rememberStaggeredEntranceProgress(1, triggerKey)
+                val pilesProgress = rememberStaggeredEntranceProgress(2, triggerKey)
 
                 BoxWithConstraints(
                     Modifier
@@ -168,13 +200,13 @@ fun AddDocumentScreen(
 
                     LazyColumn(
                         modifier = Modifier
-                            .padding(bottom = innerPadding.calculateBottomPadding())
                             .background(colorScheme.surface),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         item {
                             Box(
                                 modifier = Modifier
+                                    .entranceTransition(imageProgress)
                                     .size(200.dp)
                                     .clip(RoundedCornerShape(28.dp))
                                     .background(MaterialTheme.colorScheme.surfaceContainerHigh),
@@ -217,12 +249,17 @@ fun AddDocumentScreen(
                                             contentDescription = stringResource(R.string.delete_text),
                                             modifier = Modifier.clickable {
                                                 textFieldValue = textFieldValue.copy(text = "")
-                                                viewModel.handleEvent(AddDocumentEvent.OnNameChanged(""))
+                                                viewModel.handleEvent(
+                                                    AddDocumentEvent.OnNameChanged(
+                                                        ""
+                                                    )
+                                                )
                                             })
                                     }
                                 },
                                 singleLine = true,
                                 modifier = Modifier
+                                    .entranceTransition(textProgress)
                                     .fillMaxWidth()
                                     .padding(horizontal = 16.dp)
                                     .focusRequester(focusRequester),
@@ -254,6 +291,7 @@ fun AddDocumentScreen(
                                 text = stringResource(R.string.add_to_piles),
                                 style = MaterialTheme.typography.headlineSmall,
                                 modifier = Modifier
+                                    .entranceTransition(pilesProgress)
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
                                     .background(colorScheme.surfaceContainer)
@@ -267,16 +305,21 @@ fun AddDocumentScreen(
                             onPileClick = { pileId ->
                                 hapticFeedback.performHapticFeedback(HapticFeedbackType.SegmentTick)
                                 viewModel.handleEvent(AddDocumentEvent.OnAddPile(pileId))
+                                focusManager.clearFocus()
                             },
                             onNewPileClick = { isNewPileAlertExpanded = true },
                             coloredPileIds = state.documentModel?.documentPileIds ?: emptyList(),
-                            backgroundColor = colorScheme.surfaceContainer
+                            backgroundColor = colorScheme.surfaceContainer,
+                            itemModifier = Modifier.entranceTransition(pilesProgress)
                         )
 
                         item {
                             Box(
                                 Modifier
-                                    .height(104.dp)
+                                    .height(
+                                        WindowInsets.navigationBars.asPaddingValues()
+                                            .calculateBottomPadding() + 108.dp
+                                    )
                                     .fillMaxWidth()
                                     .background(colorScheme.surfaceContainer)
                             )
@@ -292,14 +335,19 @@ fun AddDocumentScreen(
             onDismiss = { isNewPileAlertExpanded = false },
             onConfirm = { pileName, pileIconId, pileColorNumber ->
                 isNewPileAlertExpanded = false
-                viewModel.handleEvent(AddDocumentEvent.OnCreateNewPile(pileName, pileIconId, pileColorNumber))
+                viewModel.handleEvent(
+                    AddDocumentEvent.OnCreateNewPile(
+                        pileName,
+                        pileIconId,
+                        pileColorNumber
+                    )
+                )
             }
         )
     }
 }
 
 @Composable
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 private fun ScreenTopAppBar(
     modifier: Modifier = Modifier,
     popBackStack: () -> Unit,
