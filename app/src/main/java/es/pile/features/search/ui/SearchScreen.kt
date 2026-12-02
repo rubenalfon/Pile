@@ -194,7 +194,8 @@ fun SearchScreenExpandedPreview() {
         documentDetails = emptyList(),
         documentNote = "Nota de prueba",
         documentOrganizationIds = emptyList(),
-        isIncomingPdf = false
+        isIncomingPdf = false,
+        ocrText = ""
     )
 
     PileTheme {

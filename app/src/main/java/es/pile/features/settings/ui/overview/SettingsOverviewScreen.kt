@@ -148,7 +148,8 @@ fun SettingsOverviewContent(
             val triggerKey = !state.isLoading
             val appearanceProgress = rememberStaggeredEntranceProgress(sectionIndex = 0, triggerKey = triggerKey)
             val resolutionProgress = rememberStaggeredEntranceProgress(sectionIndex = 1, triggerKey = triggerKey)
-            val backupProgress = rememberStaggeredEntranceProgress(sectionIndex = 2, triggerKey = triggerKey)
+            val aiProgress = rememberStaggeredEntranceProgress(sectionIndex = 2, triggerKey = triggerKey)
+            val backupProgress = rememberStaggeredEntranceProgress(sectionIndex = 3, triggerKey = triggerKey)
 
             Column(
                 modifier = modifier
@@ -177,6 +178,7 @@ fun SettingsOverviewContent(
                 )
 
                 AISection(
+                    modifier = Modifier.entranceTransition(aiProgress),
                     onLocalAIClicked = { onEvent(SettingsOverviewEvent.OnLocalAIClicked) },
                 )
 
