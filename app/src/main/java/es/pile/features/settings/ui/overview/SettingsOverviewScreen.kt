@@ -5,6 +5,7 @@ import android.os.Build.VERSION_CODES.S
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -16,7 +17,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.SnackbarHost
@@ -137,7 +141,31 @@ fun SettingsOverviewContent(
             SettingsTopBar(
                 title = stringResource(R.string.settings),
                 popBackStack = { onEvent(SettingsOverviewEvent.OnBackClicked) },
-                onLibrariesClick = { onEvent(SettingsOverviewEvent.OnLibrariesClicked) },
+                actions = {
+                    Box {
+                        var menuOpened by remember { mutableStateOf(false) }
+    
+                        IconButton(onClick = { menuOpened = true }) {
+                            Icon(
+                                painter = painterResource(R.drawable.burger_menu),
+                                contentDescription = stringResource(R.string.open_menu)
+                            )
+                        }
+    
+                        DropdownMenu(
+                            expanded = menuOpened,
+                            onDismissRequest = { menuOpened = false }
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text(text = stringResource(R.string.open_source_licences)) },
+                                onClick = {
+                                    onEvent(SettingsOverviewEvent.OnLibrariesClicked)
+                                    menuOpened = false
+                                },
+                            )
+                        }
+                    }
+                },
                 scrollBehavior = scrollBehavior
             )
         }
@@ -189,7 +217,6 @@ fun SettingsOverviewContent(
                     onExportClick = { exportLauncher.launch("pile_backup.zip") },
                     onImportClick = { showImportConfirmationDialog = true }
                 )
-
             }
         }
     }
