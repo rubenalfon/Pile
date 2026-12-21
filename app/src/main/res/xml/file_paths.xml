@@ -4,12 +4,6 @@
         name="export_pdfs"
         path="export_pdfs/" />
     <cache-path
-        name="cache"
-        path="." />
-    <external-files-path
-        name="external_files"
-        path="." />
-    <files-path
-        name="files"
-        path="." />
+        name="images"
+        path="images/" />
 </paths>

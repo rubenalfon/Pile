@@ -203,7 +203,9 @@ dependencies {
     implementation(libs.napier)
 
     // LLM Litert
-    implementation(libs.litertlm.android)
+    implementation(libs.litertlm.android) {
+        exclude(group = "com.google.android.play")
+    }
 
     // Google Drive & Auth (Full flavor only)
     "fullImplementation"(libs.google.play.services.auth)
