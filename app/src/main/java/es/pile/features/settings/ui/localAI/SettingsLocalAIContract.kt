@@ -2,6 +2,7 @@ package es.pile.features.settings.ui.localAI
 
 import es.pile.core.domain.models.llm.LlmModelState
 import es.pile.core.domain.models.ocr.OcrModelGroupState
+import es.pile.core.ui.util.UiText
 
 data class SettingsLocalAIState(
     val isAIEnabled: Boolean = false,
@@ -17,6 +18,8 @@ data class SettingsLocalAIState(
 
     val showDeleteAiModelDialog: Boolean = false,
     val showDeleteAllModelsDialog: Boolean = false,
+
+    val snackbarMessage: UiText? = null,
 )
 
 sealed interface SettingsLocalAIEvent {
@@ -38,6 +41,8 @@ sealed interface SettingsLocalAIEvent {
     data class OnPermissionInfoUpdated(val isGranted: Boolean, val shouldShowRationale: Boolean) : SettingsLocalAIEvent
     data object OnNotificationPermissionDialogConfirm : SettingsLocalAIEvent
     data object OnNotificationPermissionDialogDismiss : SettingsLocalAIEvent
+
+    data object OnSnackbarMessageShown : SettingsLocalAIEvent
 }
 
 sealed interface SettingsLocalAINavigationEffect {

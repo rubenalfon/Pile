@@ -3,11 +3,13 @@ package es.pile.features.settings.ui.localAI
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import es.pile.core.domain.models.DownloadState
+import es.pile.core.domain.models.llm.LlmModelState
 import es.pile.core.domain.models.ocr.OcrModelGroupState
 import es.pile.core.domain.providers.DeviceLocaleProvider
 import es.pile.core.domain.repositories.LlmModelRepository
 import es.pile.core.domain.repositories.OcrModelRepository
 import es.pile.core.domain.repositories.SettingsRepository
+import es.pile.core.ui.util.UiText
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -53,16 +55,16 @@ class SettingsLocalAIViewModel(
                 Triple(userSettings.isLocalAiEnabled, sortedModelGroupStates, llmModels)
             }.collect { (isAIEnabled, sortedModelGroupStates, llmModels) ->
                 _state.update { current ->
+                    val newError = findNewDownloadError(current, sortedModelGroupStates, llmModels)
                     current.copy(
                         isAIEnabled = isAIEnabled,
                         ocrModelGroupsState = sortedModelGroupStates,
                         llmModelsState = llmModels,
-                        recommendedLanguageCodes = recommendedLanguageCodes
+                        recommendedLanguageCodes = recommendedLanguageCodes,
+                        snackbarMessage = newError ?: current.snackbarMessage
                     )
                 }
             }
-
-
         }
     }
 
@@ -137,6 +139,10 @@ class SettingsLocalAIViewModel(
             SettingsLocalAIEvent.OnNotificationPermissionDialogDismiss -> {
                 _state.update { it.copy(showNotificationPermissionDialog = false) }
             }
+
+            SettingsLocalAIEvent.OnSnackbarMessageShown -> {
+                _state.update { it.copy(snackbarMessage = null) }
+            }
         }
     }
 
@@ -166,6 +172,27 @@ class SettingsLocalAIViewModel(
                 checkNotificationPermission()
                 llmModelRepository.downloadModel(modelId)
             }
+        }
+    }
+
+    private fun findNewDownloadError(
+        previous: SettingsLocalAIState,
+        newOcrStates: List<OcrModelGroupState>,
+        newLlmStates: List<LlmModelState>
+    ): UiText? {
+        val previousStates = buildMap {
+            previous.ocrModelGroupsState.forEach { put(it.group.id, it.downloadState) }
+            previous.llmModelsState.forEach { put(it.model.id, it.downloadState) }
+        }
+        val currentStates = buildList {
+            newOcrStates.forEach { add(it.group.id to it.downloadState) }
+            newLlmStates.forEach { add(it.model.id to it.downloadState) }
+        }
+
+        return currentStates.firstNotNullOfOrNull { (id, downloadState) ->
+            (downloadState as? DownloadState.Error)
+                ?.takeIf { id in previousStates && previousStates[id] !is DownloadState.Error }
+                ?.message
         }
     }
 

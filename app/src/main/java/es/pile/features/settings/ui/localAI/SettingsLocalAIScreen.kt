@@ -169,18 +169,10 @@ private fun SettingsLocalAIContent(
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val snackbarHostState = remember { SnackbarHostState() } // TODO: Show errors better
 
-    LaunchedEffect(state.ocrModelGroupsState, state.llmModelsState) {
-        val ocrError =
-            state.ocrModelGroupsState.firstOrNull { it.downloadState is DownloadState.Error }
-        if (ocrError != null) {
-            val errorMessage = (ocrError.downloadState as DownloadState.Error).message.asString(context)
-            snackbarHostState.showSnackbar(message = errorMessage)
-        }
-
-        val llmError = state.llmModelsState.firstOrNull { it.downloadState is DownloadState.Error }
-        if (llmError != null) {
-            val errorMessage = (llmError.downloadState as DownloadState.Error).message.asString(context)
-            snackbarHostState.showSnackbar(message = errorMessage)
+    LaunchedEffect(state.snackbarMessage) {
+        state.snackbarMessage?.let { message ->
+            snackbarHostState.showSnackbar(message = message.asString(context))
+            onEvent(SettingsLocalAIEvent.OnSnackbarMessageShown)
         }
     }
 
