@@ -19,3 +19,6 @@ mapping.txt
 *.jks
 *.keystore
 keystore.properties
+
+# Generated release notes (see scripts/release_notes.sh)
+/release-notes.txt
