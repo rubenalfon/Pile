@@ -5,6 +5,7 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import es.pile.features.localAI.data.workers.LlmExtractionWorker.Companion.MAX_RETRIES
+import es.pile.features.localAI.domain.engine.LlmInputTooLongException
 import es.pile.features.localAI.domain.usecases.ExtractDocumentDetailsUseCase
 import io.github.aakira.napier.Napier
 import kotlinx.coroutines.CancellationException
@@ -42,6 +43,10 @@ class LlmExtractionWorker(
                 val exception = llmResult.exceptionOrNull()
                 if (exception is NoSuchElementException) {
                     Napier.w("Skipping LLM extraction for deleted document $documentId")
+                    return Result.success()
+                }
+                if (exception is LlmInputTooLongException) {
+                    Napier.w("Skipping LLM extraction for document $documentId: prompt exceeds model context window")
                     return Result.success()
                 }
 

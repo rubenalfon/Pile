@@ -19,10 +19,15 @@ interface LlmEngineProvider {
      * Sends a text prompt to the initialized model and waits for the complete generated reply.
      *
      * @param prompt The input text to process.
+     * @param systemInstruction Optional system instruction to steer the model's behavior for this
+     *   generation. If null, the engine uses its default system instruction.
      * @return The generated text response from the model.
      * @throws IllegalStateException If the engine has not been initialized yet.
      */
-    suspend fun generateResponse(prompt: String): String
+    suspend fun generateResponse(
+        prompt: String,
+        systemInstruction: String? = null
+    ): String
 
     /**
      * Releases all resources associated with the engine.

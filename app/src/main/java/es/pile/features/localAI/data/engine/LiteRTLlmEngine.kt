@@ -6,11 +6,13 @@ import com.google.ai.edge.litertlm.Contents
 import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
+import com.google.ai.edge.litertlm.LiteRtLmJniException
 import com.google.ai.edge.litertlm.Message
 import com.google.ai.edge.litertlm.MessageCallback
 import com.google.ai.edge.litertlm.SamplerConfig
 import com.google.ai.edge.litertlm.ThinkingConfig
 import es.pile.features.localAI.domain.engine.LlmEngineProvider
+import es.pile.features.localAI.domain.engine.LlmInputTooLongException
 import io.github.aakira.napier.Napier
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -74,31 +76,48 @@ class LiteRTLlmEngine(
         }
     }
 
-    override suspend fun generateResponse(prompt: String): String = withContext(dispatcher) {
+    override suspend fun generateResponse(
+        prompt: String,
+        systemInstruction: String?
+    ): String = withContext(dispatcher) {
         mutex.withLock {
             val activeEngine = engine ?: throw IllegalStateException("Engine not initialized")
 
             try {
-                runGeneration(activeEngine, prompt)
+                runGeneration(activeEngine, prompt, systemInstruction)
             } catch (e: CancellationException) {
                 throw e
-            } catch (gpuError: Exception) {
+            } catch (e: Exception) {
+                if (isInputTooLongError(e)) {
+                    Napier.w("LLM input exceeded context window: ${e.message}")
+                    throw LlmInputTooLongException(e.message ?: "Input exceeds model context window", e)
+                }
+                if (isInvalidArgumentError(e)) {
+                    Napier.e("Invalid LLM generation request; skipping CPU fallback", e)
+                    throw e
+                }
                 if (!isUsingGpu) {
-                    Napier.e("Failed to generate LLM response on CPU", gpuError)
-                    throw gpuError
+                    Napier.e("Failed to generate LLM response on CPU", e)
+                    throw e
                 }
 
-                Napier.w("GPU inference failed, falling back to CPU", gpuError)
+                Napier.w("GPU inference failed, falling back to CPU", e)
                 val modelPath = activeEngine.engineConfig.modelPath
                 releaseInternal()
                 initializeWithBackend(modelPath, useGpu = false)
 
                 val cpuEngine = engine ?: throw IllegalStateException("Engine not initialized")
                 val response = try {
-                    runGeneration(cpuEngine, prompt)
-                } catch (e: CancellationException) {
-                    throw e
+                    runGeneration(cpuEngine, prompt, systemInstruction)
+                } catch (ce: CancellationException) {
+                    throw ce
                 } catch (cpuError: Exception) {
+                    if (isInputTooLongError(cpuError)) {
+                        throw LlmInputTooLongException(
+                            cpuError.message ?: "Input exceeds model context window",
+                            cpuError
+                        )
+                    }
                     Napier.e("Failed to generate LLM response after CPU fallback", cpuError)
                     throw cpuError
                 }
@@ -131,8 +150,12 @@ class LiteRTLlmEngine(
      * so no history leaks between prompts. The conversation is always closed afterwards, and never
      * while the native side is still streaming (unless it doesn't stop within [CANCEL_TIMEOUT]).
      */
-    private suspend fun runGeneration(engine: Engine, prompt: String): String =
-        engine.createConversation(createConversationConfig()).use { conversation ->
+    private suspend fun runGeneration(
+        engine: Engine,
+        prompt: String,
+        systemInstruction: String?
+    ): String =
+        engine.createConversation(createConversationConfig(systemInstruction)).use { conversation ->
             val response = StringBuilder()
             val completion = CompletableDeferred<Unit>()
 
@@ -172,8 +195,8 @@ class LiteRTLlmEngine(
             synchronized(response) { response.toString() }
         }
 
-    private fun createConversationConfig() = ConversationConfig(
-        systemInstruction = Contents.of(SYSTEM_INSTRUCTION),
+    private fun createConversationConfig(systemInstruction: String?) = ConversationConfig(
+        systemInstruction = Contents.of(systemInstruction ?: DEFAULT_SYSTEM_INSTRUCTION),
         samplerConfig = SamplerConfig(topK = 10, topP = 0.95, temperature = 0.2)
     )
 
@@ -183,10 +206,24 @@ class LiteRTLlmEngine(
         isUsingGpu = false
     }
 
+    private fun isInputTooLongError(throwable: Throwable): Boolean {
+        val message = throwable.message ?: return false
+        return message.contains("Input token ids are too long", ignoreCase = true) ||
+            message.contains("maximum number of tokens", ignoreCase = true)
+    }
+
+    private fun isInvalidArgumentError(throwable: Throwable): Boolean {
+        if (throwable is IllegalArgumentException) return true
+        if (throwable !is LiteRtLmJniException) return false
+        val message = throwable.message ?: return false
+        return message.contains("Status Code: 3", ignoreCase = true) ||
+            message.contains("INVALID_ARGUMENT", ignoreCase = true)
+    }
+
     private companion object {
         const val THREAD_NAME = "LiteRT-LM"
-        const val SYSTEM_INSTRUCTION = "You are a helpful assistant for document analysis."
-        const val MAX_OUTPUT_TOKENS = 1024
+        const val DEFAULT_SYSTEM_INSTRUCTION = "You are a helpful assistant for document analysis."
+        const val MAX_OUTPUT_TOKENS = 384
         val CANCEL_TIMEOUT = 5.seconds
     }
 }
