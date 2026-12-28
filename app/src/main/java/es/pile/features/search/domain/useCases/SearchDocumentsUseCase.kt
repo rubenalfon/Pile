@@ -54,7 +54,7 @@ class SearchDocumentsUseCase {
         } else {
             pileFiltered.filter { document ->
                 document.creationDateTime.toLocalDate() == selectedFilterDate ||
-                        document.modificationDateTime.toLocalDate() == selectedFilterDate
+                        document.pagesModificationDateTime.toLocalDate() == selectedFilterDate
             }
         }
 
@@ -63,9 +63,9 @@ class SearchDocumentsUseCase {
         return dateFiltered.filter { document ->
             document.title
                 .plus(" ").plus(document.documentNote)
-                .plus(" ").plus(document.documentDetails.map {
+                .plus(" ").plus(document.documentDetails.joinToString(" ") {
                     (it as? StringDetail)?.value ?: ""
-                }.joinToString(" "))
+                })
                 .contains(
                     other = searchQuery,
                     ignoreCase = true

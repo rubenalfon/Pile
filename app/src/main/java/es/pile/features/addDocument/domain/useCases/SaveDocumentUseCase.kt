@@ -43,7 +43,8 @@ class SaveDocumentUseCase(
             val updatedDocument = documentModel.copy(
                 title = documentName,
                 creationDateTime = now,
-                modificationDateTime = now,
+                recordModificationDateTime = now,
+                pagesModificationDateTime = now,
                 documentStatus = DocumentStatusConstants.SAVED,
                 documentDetails = emptyList(),
                 documentOrganizationIds = emptyList()

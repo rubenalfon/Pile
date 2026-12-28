@@ -152,7 +152,8 @@ fun SearchScreenCollapsedPreview() {
         title = "Factura de la luz",
         imageIds = emptyList(),
         creationDateTime = LocalDateTime.now(),
-        modificationDateTime = LocalDateTime.now(),
+        recordModificationDateTime = LocalDateTime.now(),
+        pagesModificationDateTime = LocalDateTime.now(),
         documentStatus = 0,
         documentPileIds = emptyList(),
         documentDetails = emptyList(),
@@ -188,7 +189,8 @@ fun SearchScreenExpandedPreview() {
         title = "Factura de la luz",
         imageIds = emptyList(),
         creationDateTime = LocalDateTime.now(),
-        modificationDateTime = LocalDateTime.now(),
+        recordModificationDateTime = LocalDateTime.now(),
+        pagesModificationDateTime = LocalDateTime.now(),
         documentStatus = 0,
         documentPileIds = emptyList(),
         documentDetails = emptyList(),
@@ -649,7 +651,7 @@ private fun FilterDateAlert(
 ) {
     val millis = selectedFilterDate?.atTime(0, 0, 0)?.toEpochSecond(ZoneOffset.UTC)
     val years =
-        documentList?.flatMap { listOf(it.creationDateTime.year, it.modificationDateTime.year) }
+        documentList?.flatMap { listOf(it.creationDateTime.year, it.pagesModificationDateTime.year) }
             ?.distinct()
 
     val datePickerState: DatePickerState

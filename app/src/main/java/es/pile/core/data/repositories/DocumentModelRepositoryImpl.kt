@@ -49,7 +49,8 @@ class DocumentModelRepositoryImpl(
                 title = documentModel.title,
                 imageIds = documentModel.imageIds,
                 creationDateTime = documentModel.creationDateTime,
-                modificationDateTime = documentModel.modificationDateTime,
+                recordModificationDateTime = documentModel.recordModificationDateTime,
+                pagesModificationDateTime = documentModel.pagesModificationDateTime,
                 documentStatus = documentModel.documentStatus,
                 documentPileIds = documentModel.documentPileIds,
                 documentDetails = documentModel.documentDetails,
@@ -66,7 +67,8 @@ class DocumentModelRepositoryImpl(
             databaseQueries.updateFullDocumentModel(
                 title = documentModel.title,
                 imageIds = documentModel.imageIds,
-                modificationDateTime = documentModel.modificationDateTime,
+                recordModificationDateTime = documentModel.recordModificationDateTime,
+                pagesModificationDateTime = documentModel.pagesModificationDateTime,
                 documentStatus = documentModel.documentStatus,
                 documentPileIds = documentModel.documentPileIds,
                 documentDetails = documentModel.documentDetails,
@@ -83,7 +85,7 @@ class DocumentModelRepositoryImpl(
         withContext(ioDispatcher) {
             databaseQueries.updateDocumentTitle(
                 title = title,
-                modificationDateTime = LocalDateTime.now(),
+                recordModificationDateTime = LocalDateTime.now(),
                 id = id
             )
         }
@@ -93,7 +95,7 @@ class DocumentModelRepositoryImpl(
         withContext(ioDispatcher) {
             databaseQueries.updateDocumentNote(
                 documentNote = note,
-                modificationDateTime = LocalDateTime.now(),
+                recordModificationDateTime = LocalDateTime.now(),
                 id = id
             )
         }
@@ -103,7 +105,17 @@ class DocumentModelRepositoryImpl(
         withContext(ioDispatcher) {
             databaseQueries.updateDocumentDetails(
                 documentDetails = details,
-                modificationDateTime = LocalDateTime.now(),
+                recordModificationDateTime = LocalDateTime.now(),
+                id = id
+            )
+        }
+    }
+
+    override suspend fun updatePileIds(id: String, pileIds: List<String>) {
+        withContext(ioDispatcher) {
+            databaseQueries.updateDocumentPileIds(
+                documentPileIds = pileIds,
+                recordModificationDateTime = LocalDateTime.now(),
                 id = id
             )
         }

@@ -176,7 +176,8 @@ fun DocumentDetailPreview() {
         title = "Documento de ejemplo",
         imageIds = emptyList(),
         creationDateTime = LocalDateTime.now(),
-        modificationDateTime = LocalDateTime.now(),
+        recordModificationDateTime = LocalDateTime.now(),
+        pagesModificationDateTime = LocalDateTime.now(),
         documentStatus = 0,
         documentPileIds = listOf("1"),
         documentDetails = emptyList(),
@@ -446,7 +447,7 @@ private fun DocumentDetailContent(
                             AddedSection(
                                 modifier = Modifier.entranceTransition(metaProgress),
                                 creationDate = state.documentModel.creationDateTime,
-                                modificationDate = state.documentModel.modificationDateTime
+                                modificationDate = state.documentModel.pagesModificationDateTime
                             )
                         }
                     }

@@ -20,7 +20,7 @@ import java.time.LocalDateTime
  *    to PERSISTENT storage within the [FileRepository].
  * 2. **File Cleanup**: Deletes images from PERSISTENT storage that were removed by the user
  *    during the current edit session.
- * 3. **Metadata Update**: Updates the [DocumentModel] in the database, refreshing the [DocumentModel.modificationDateTime].
+ * 3. **Metadata Update**: Updates the [DocumentModel] in the database, refreshing [DocumentModel.recordModificationDateTime] and [DocumentModel.pagesModificationDateTime].
  * 4. **Document Processing**: Schedules a background processing task (OCR + LLM) for the finalized document.
  * 5. **Image Record Sync**: Inserts new image records (removing the draft flag) or updates existing ones.
  */
@@ -70,8 +70,12 @@ class FinalizeDocumentUpdateUseCase(
         }
 
         // Update document metadata
+        val now = LocalDateTime.now()
         documentModelRepository.updateDocumentModel(
-            documentModel.copy(modificationDateTime = LocalDateTime.now())
+            documentModel.copy(
+                recordModificationDateTime = now,
+                pagesModificationDateTime = now
+            )
         )
 
         // Schedule background processing (OCR + LLM) for the finalized document.

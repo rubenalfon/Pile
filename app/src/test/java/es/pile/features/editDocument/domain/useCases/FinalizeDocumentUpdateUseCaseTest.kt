@@ -38,12 +38,14 @@ class FinalizeDocumentUpdateUseCaseTest {
     fun `invoke should finalize document update correctly`() = runTest {
         // Given
         val docId = "doc1"
+        val oldDate = LocalDateTime.now().minusDays(2)
         val originalDoc = DocumentModel(
             id = docId,
             title = "Old Title",
             imageIds = listOf("oldImg"),
-            creationDateTime = LocalDateTime.now(),
-            modificationDateTime = LocalDateTime.now(),
+            creationDateTime = oldDate,
+            recordModificationDateTime = oldDate,
+            pagesModificationDateTime = oldDate,
             documentStatus = DocumentStatusConstants.SAVED,
             documentDetails = emptyList(),
             documentOrganizationIds = emptyList(),
@@ -79,7 +81,14 @@ class FinalizeDocumentUpdateUseCaseTest {
         coVerify { fileRepository.copyImageToInternalStorage(docId, draftImage) }
         coVerify { fileRepository.deleteDocumentImage(FileRepository.StorageType.CACHE, docId, "newImg") }
         coVerify { fileRepository.deleteDocumentImage(FileRepository.StorageType.PERSISTENT, docId, "oldImg") }
-        coVerify { documentModelRepository.updateDocumentModel(match { it.id == docId && it.title == "Updated Title" }) }
+        coVerify {
+            documentModelRepository.updateDocumentModel(match {
+                it.id == docId &&
+                    it.title == "Updated Title" &&
+                    it.recordModificationDateTime.isAfter(oldDate) &&
+                    it.pagesModificationDateTime.isAfter(oldDate)
+            })
+        }
         coVerify { documentProcessingService.scheduleDocumentProcessing(docId) }
         coVerify { documentImageRepository.insertDocumentImage(match { it.id == "newImg" && !it.isDraft }) }
     }

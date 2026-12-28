@@ -32,8 +32,6 @@ import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingToolbarDefaults.ScreenOffset
@@ -150,7 +148,8 @@ fun EditDocumentPreview() {
         title = "Mock Document",
         imageIds = listOf("img1"),
         creationDateTime = LocalDateTime.now(),
-        modificationDateTime = LocalDateTime.now(),
+        recordModificationDateTime = LocalDateTime.now(),
+        pagesModificationDateTime = LocalDateTime.now(),
         documentStatus = 0,
         documentPileIds = emptyList(),
         documentDetails = emptyList(),
@@ -180,7 +179,6 @@ fun EditDocumentPreview() {
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun EditDocumentContent(
     modifier: Modifier = Modifier,
@@ -371,7 +369,6 @@ fun EditDocumentContent(
 }
 
 @Composable
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 private fun ScreenTopAppBar(
     modifier: Modifier = Modifier,
     popBackStack: () -> Unit,
@@ -575,7 +572,6 @@ private fun ThumbnailRow(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ReorderableCollectionItemScope.ThumbnailItem(
     modifier: Modifier,
@@ -688,7 +684,6 @@ private fun ReorderableCollectionItemScope.ThumbnailItem(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun EditColorRow(
     modifier: Modifier = Modifier,
@@ -774,7 +769,6 @@ private fun CropRotateButtons(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ToolBar(
     modifier: Modifier = Modifier,

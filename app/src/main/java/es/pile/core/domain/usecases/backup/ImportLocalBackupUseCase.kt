@@ -110,8 +110,12 @@ class ImportLocalBackupUseCase(
     private fun DocumentModelDto.toDomain() = DocumentModel(
         id = id, title = title, imageIds = imageIds,
         creationDateTime = LocalDateTime.parse(creationDateTime, dateTimeFormatter),
-        modificationDateTime = LocalDateTime.parse(
-            modificationDateTime ?: creationDateTime,
+        recordModificationDateTime = LocalDateTime.parse(
+            recordModificationDateTime ?: modificationDateTime ?: creationDateTime,
+            dateTimeFormatter
+        ),
+        pagesModificationDateTime = LocalDateTime.parse(
+            pagesModificationDateTime ?: modificationDateTime ?: creationDateTime,
             dateTimeFormatter
         ),
         documentStatus = documentStatus, documentPileIds = documentPileIds,

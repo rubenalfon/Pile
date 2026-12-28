@@ -124,12 +124,14 @@ class CreateDocumentUseCase(
      * @return The persisted base [DocumentModel].
      */
     private suspend fun createBaseDocument(isPdf: Boolean, initialPileIds: List<String>): DocumentModel {
+        val now = LocalDateTime.now()
         val document = DocumentModel(
             id = UUID.randomUUID().toString(),
             title = "",
             imageIds = emptyList(),
-            creationDateTime = LocalDateTime.now(),
-            modificationDateTime = LocalDateTime.now(),
+            creationDateTime = now,
+            recordModificationDateTime = now,
+            pagesModificationDateTime = now,
             documentStatus = DocumentStatusConstants.TEMPORARY,
             documentDetails = emptyList(),
             documentOrganizationIds = emptyList(),
@@ -144,7 +146,7 @@ class CreateDocumentUseCase(
 
     /**
      * Searches for and removes any existing document with [DocumentStatusConstants.TEMPORARY] status.
-     * This ensures the app doesn't accumulate orphaned files from cancelled creation sessions.
+     * This ensures the app doesn't accumulate orphaned files from canceled creation sessions.
      */
     private suspend fun cleanupExistingTemporaryDocument() {
         val tempDocument = documentModelRepository

@@ -35,8 +35,9 @@ class ManageDocumentPileUseCase(
             else add(pileId)
         }
 
-        documentModelRepository.updateDocumentModel(
-            document.copy(documentPileIds = updatedDocumentPiles)
+        documentModelRepository.updatePileIds(
+            id = document.id,
+            pileIds = updatedDocumentPiles
         )
     }
 }

@@ -217,10 +217,12 @@ class BackupRepositoryImpl(
                         modifiedCacheIds.add(docId)
                     } else {
                         val remoteDate = LocalDateTime.parse(
-                            remoteDocDto.modificationDateTime ?: remoteDocDto.creationDateTime,
+                            remoteDocDto.recordModificationDateTime
+                                ?: remoteDocDto.modificationDateTime
+                                ?: remoteDocDto.creationDateTime,
                             dateTimeFormatter
                         )
-                        if (remoteDate.isAfter(localDoc.modificationDateTime)) {
+                        if (remoteDate.isAfter(localDoc.recordModificationDateTime)) {
                             documentModelRepository.insertDocumentModel(remoteDocDto.toDomain())
                             downloadFilesForDoc(provider, remoteDocDto, remoteFiles, masterKey)
                             modifiedCacheIds.add(docId)
@@ -350,7 +352,9 @@ class BackupRepositoryImpl(
     private fun DocumentModel.toDto() = DocumentModelDto(
         id = id, title = title, imageIds = imageIds,
         creationDateTime = creationDateTime.format(dateTimeFormatter),
-        modificationDateTime = modificationDateTime.format(dateTimeFormatter),
+        modificationDateTime = recordModificationDateTime.format(dateTimeFormatter),
+        recordModificationDateTime = recordModificationDateTime.format(dateTimeFormatter),
+        pagesModificationDateTime = pagesModificationDateTime.format(dateTimeFormatter),
         documentStatus = documentStatus, documentPileIds = documentPileIds,
         documentDetails = documentDetails, documentNote = documentNote,
         ocrText = ocrText,
@@ -360,8 +364,12 @@ class BackupRepositoryImpl(
     private fun DocumentModelDto.toDomain() = DocumentModel(
         id = id, title = title, imageIds = imageIds,
         creationDateTime = LocalDateTime.parse(creationDateTime, dateTimeFormatter),
-        modificationDateTime = LocalDateTime.parse(
-            modificationDateTime ?: creationDateTime,
+        recordModificationDateTime = LocalDateTime.parse(
+            recordModificationDateTime ?: modificationDateTime ?: creationDateTime,
+            dateTimeFormatter
+        ),
+        pagesModificationDateTime = LocalDateTime.parse(
+            pagesModificationDateTime ?: modificationDateTime ?: creationDateTime,
             dateTimeFormatter
         ),
         documentStatus = documentStatus, documentPileIds = documentPileIds,

@@ -77,6 +77,11 @@ interface DocumentModelRepository {
     suspend fun updateDetails(id: String, details: List<DocumentDetail>)
 
     /**
+     * Updates the pile IDs associated with a document.
+     */
+    suspend fun updatePileIds(id: String, pileIds: List<String>)
+
+    /**
      * Updates the ocr text of a document.
      */
     suspend fun updateOcrText(id: String, ocrText: String)

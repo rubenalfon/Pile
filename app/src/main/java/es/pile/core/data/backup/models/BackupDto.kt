@@ -26,6 +26,8 @@ data class DocumentModelDto(
     val imageIds: List<String>,
     val creationDateTime: String,
     val modificationDateTime: String? = null,
+    val recordModificationDateTime: String? = null,
+    val pagesModificationDateTime: String? = null,
     val documentStatus: Int,
     val documentPileIds: List<String>,
     val documentDetails: List<DocumentDetail>,

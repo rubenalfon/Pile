@@ -21,7 +21,8 @@ class SearchDocumentsUseCaseTest {
         every { documentNote } returns "Notes about alpha"
         every { documentPileIds } returns listOf("pile1")
         every { creationDateTime } returns LocalDateTime.of(2023, 10, 1, 10, 0)
-        every { modificationDateTime } returns LocalDateTime.of(2023, 10, 1, 12, 0)
+        every { recordModificationDateTime } returns LocalDateTime.of(2023, 10, 1, 12, 0)
+        every { pagesModificationDateTime } returns LocalDateTime.of(2023, 10, 1, 12, 0)
         every { documentDetails } returns listOf(StringDetail("id1", "Name", "ValueX"))
     }
 
@@ -30,7 +31,8 @@ class SearchDocumentsUseCaseTest {
         every { documentNote } returns "Notes about beta"
         every { documentPileIds } returns listOf("pile2")
         every { creationDateTime } returns LocalDateTime.of(2023, 10, 2, 10, 0)
-        every { modificationDateTime } returns LocalDateTime.of(2023, 10, 2, 12, 0)
+        every { recordModificationDateTime } returns LocalDateTime.of(2023, 10, 2, 12, 0)
+        every { pagesModificationDateTime } returns LocalDateTime.of(2023, 10, 2, 12, 0)
         every { documentDetails } returns emptyList()
     }
 

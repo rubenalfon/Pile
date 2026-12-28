@@ -1,0 +1,28 @@
+CREATE TABLE DocumentModel_new(
+    id                          TEXT        PRIMARY KEY,
+    title                       TEXT        NOT NULL,
+    imageIds                    TEXT        NOT NULL,
+    creationDateTime            TEXT        NOT NULL,
+    recordModificationDateTime  TEXT        NOT NULL,
+    pagesModificationDateTime   TEXT        NOT NULL,
+    documentStatus              INTEGER     NOT NULL,
+    documentPileIds             TEXT        NOT NULL,
+    documentDetails             TEXT        NOT NULL,
+    documentNote                TEXT        NOT NULL,
+    ocrText                     TEXT        NOT NULL DEFAULT '',
+    documentOrganizationIds     TEXT        NOT NULL,
+    isIncomingPdf               INTEGER     NOT NULL
+);
+
+INSERT INTO DocumentModel_new(
+    id, title, imageIds, creationDateTime, recordModificationDateTime, pagesModificationDateTime,
+    documentStatus, documentPileIds, documentDetails, documentNote, ocrText, documentOrganizationIds, isIncomingPdf
+)
+SELECT
+    id, title, imageIds, creationDateTime, modificationDateTime, modificationDateTime,
+    documentStatus, documentPileIds, documentDetails, documentNote, ocrText, documentOrganizationIds, isIncomingPdf
+FROM DocumentModel;
+
+DROP TABLE DocumentModel;
+
+ALTER TABLE DocumentModel_new RENAME TO DocumentModel;

@@ -61,7 +61,8 @@ class BackupRepositoryImplTest {
             every { this@mockk.title } returns "Title"
             every { this@mockk.imageIds } returns emptyList()
             every { this@mockk.creationDateTime } returns modificationDate
-            every { this@mockk.modificationDateTime } returns modificationDate
+            every { this@mockk.recordModificationDateTime } returns modificationDate
+            every { this@mockk.pagesModificationDateTime } returns modificationDate
             every { this@mockk.documentStatus } returns 0
             every { this@mockk.documentPileIds } returns emptyList()
             every { this@mockk.documentDetails } returns emptyList()

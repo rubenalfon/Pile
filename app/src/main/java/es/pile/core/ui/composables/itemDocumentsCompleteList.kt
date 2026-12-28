@@ -32,7 +32,8 @@ fun ItemDocumentsCompleteListPreview() {
                 title = "Document 1",
                 imageIds = emptyList(),
                 creationDateTime = LocalDateTime.now(),
-                modificationDateTime = LocalDateTime.now(),
+                recordModificationDateTime = LocalDateTime.now(),
+                pagesModificationDateTime = LocalDateTime.now(),
                 documentStatus = DocumentStatusConstants.SAVED,
                 documentPileIds = emptyList(),
                 documentDetails = emptyList(),
@@ -49,7 +50,8 @@ fun ItemDocumentsCompleteListPreview() {
                 title = "Document 2",
                 imageIds = emptyList(),
                 creationDateTime = LocalDateTime.now().minusDays(1),
-                modificationDateTime = LocalDateTime.now().minusDays(1),
+                recordModificationDateTime = LocalDateTime.now().minusDays(1),
+                pagesModificationDateTime = LocalDateTime.now().minusDays(1),
                 documentStatus = DocumentStatusConstants.SAVED,
                 documentPileIds = emptyList(),
                 documentDetails = emptyList(),
@@ -84,11 +86,11 @@ fun LazyListScope.itemDocumentsCompleteList(
 ) {
     val groupedDocuments = documents
         .filter { it.document.documentStatus == DocumentStatusConstants.SAVED }
-        .groupBy { it.document.modificationDateTime.toLocalDate() }
+        .groupBy { it.document.pagesModificationDateTime.toLocalDate() }
         .toSortedMap(compareByDescending { it })
 
     groupedDocuments.forEach { (date, docs) ->
-        val sortedDocs = docs.sortedByDescending { it.document.modificationDateTime }
+        val sortedDocs = docs.sortedByDescending { it.document.pagesModificationDateTime }
 
         item(key = "header_$date") {
             DocumentsDivider(

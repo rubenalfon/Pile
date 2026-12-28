@@ -1,15 +1,16 @@
 package es.pile.features.documentDetail.domain.useCases
 
 import es.pile.DocumentModel
+import es.pile.core.domain.models.DocumentStatusConstants
 import es.pile.core.domain.repositories.DocumentModelRepository
 import io.mockk.coEvery
 import io.mockk.coVerify
-import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
+import java.time.LocalDateTime
 
 class ManageDocumentPileUseCaseTest {
 
@@ -21,39 +22,57 @@ class ManageDocumentPileUseCaseTest {
         documentModelRepository
     )
 
+    private fun createDocument(pileIds: List<String>, date: LocalDateTime) = DocumentModel(
+        id = "doc1",
+        title = "Title",
+        imageIds = emptyList(),
+        creationDateTime = date,
+        recordModificationDateTime = date,
+        pagesModificationDateTime = date,
+        documentStatus = DocumentStatusConstants.SAVED,
+        documentPileIds = pileIds,
+        documentDetails = emptyList(),
+        documentNote = "",
+        ocrText = "",
+        documentOrganizationIds = emptyList(),
+        isIncomingPdf = false
+    )
+
     @Test
     fun `invoke should add pileId if not present`() = runTest {
         // Given
-        val doc = mockk<DocumentModel> {
-            every { documentPileIds } returns listOf("p1")
-            every { copy(documentPileIds = any()) } returns mockk()
-        }
-        coEvery { documentModelRepository.updateDocumentModel(any()) } returns Unit
+        val oldDate = LocalDateTime.now().minusDays(2)
+        val doc = createDocument(pileIds = listOf("p1"), date = oldDate)
+        coEvery { documentModelRepository.updatePileIds(any(), any()) } returns Unit
 
         // When
         manageDocumentPileUseCase(doc, "p2")
 
         // Then
         coVerify {
-            documentModelRepository.updateDocumentModel(any()) 
+            documentModelRepository.updatePileIds(
+                id = "doc1",
+                pileIds = listOf("p1", "p2")
+            )
         }
     }
 
     @Test
     fun `invoke should remove pileId if present`() = runTest {
         // Given
-        val doc = mockk<DocumentModel> {
-            every { documentPileIds } returns listOf("p1", "p2")
-            every { copy(documentPileIds = any()) } returns mockk()
-        }
-        coEvery { documentModelRepository.updateDocumentModel(any()) } returns Unit
+        val oldDate = LocalDateTime.now().minusDays(2)
+        val doc = createDocument(pileIds = listOf("p1", "p2"), date = oldDate)
+        coEvery { documentModelRepository.updatePileIds(any(), any()) } returns Unit
 
         // When
         manageDocumentPileUseCase(doc, "p1")
 
         // Then
-        coVerify { 
-            documentModelRepository.updateDocumentModel(any()) 
+        coVerify {
+            documentModelRepository.updatePileIds(
+                id = "doc1",
+                pileIds = listOf("p2")
+            )
         }
     }
 }

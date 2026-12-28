@@ -122,7 +122,7 @@ class FileRepositoryImpl(
                 .atZone(ZoneId.systemDefault())
                 .toLocalDateTime()
 
-            val documentLastModification = document.modificationDateTime
+            val documentLastModification = document.pagesModificationDateTime
 
             return@withContext pdfFileLastModification.isBefore(documentLastModification)
         }

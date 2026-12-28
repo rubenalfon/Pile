@@ -100,7 +100,8 @@ CREATE TABLE IF NOT EXISTS DocumentModel(
     title                       TEXT                            NOT NULL,
     imageIds                    TEXT AS List<String>            NOT NULL,
     creationDateTime            TEXT AS LocalDateTime               NOT NULL,
-    modificationDateTime        TEXT AS LocalDateTime               NOT NULL,
+    recordModificationDateTime  TEXT AS LocalDateTime               NOT NULL,
+    pagesModificationDateTime   TEXT AS LocalDateTime               NOT NULL,
     documentStatus              INTEGER  AS DocumentStatus      NOT NULL,
     documentPileIds             TEXT AS List<String>            NOT NULL,
     documentDetails             TEXT AS List<DocumentDetail>    NOT NULL,
@@ -111,8 +112,8 @@ CREATE TABLE IF NOT EXISTS DocumentModel(
 );
 
 insertDocumentModel:
-INSERT OR REPLACE INTO DocumentModel(id, title, imageIds, creationDateTime, modificationDateTime, documentStatus, documentPileIds, documentDetails, documentNote, ocrText, documentOrganizationIds, isIncomingPdf)
-VALUES(?, ?, ?, ?,?, ?, ?, ?, ?, ?, ?, ?);
+INSERT OR REPLACE INTO DocumentModel(id, title, imageIds, creationDateTime, recordModificationDateTime, pagesModificationDateTime, documentStatus, documentPileIds, documentDetails, documentNote, ocrText, documentOrganizationIds, isIncomingPdf)
+VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 selectAllDocumentModels:
 SELECT *
@@ -141,7 +142,8 @@ updateFullDocumentModel:
 UPDATE DocumentModel
 SET title = ?,
     imageIds = ?,
-    modificationDateTime = ?,
+    recordModificationDateTime = ?,
+    pagesModificationDateTime = ?,
     documentStatus = ?,
     documentPileIds = ?,
     documentDetails = ?,
@@ -154,42 +156,43 @@ WHERE id = ?;
 updateDocumentTitle:
 UPDATE DocumentModel
 SET title = ?,
-    modificationDateTime = ?
+    recordModificationDateTime = ?
 WHERE id = ?;
 
 updateDocumentImageIds:
 UPDATE DocumentModel
 SET imageIds = ?,
-    modificationDateTime = ?
+    recordModificationDateTime = ?,
+    pagesModificationDateTime = ?
 WHERE id = ?;
 
-updateDocumentModificationDateTime:
+updateDocumentRecordModificationDateTime:
 UPDATE DocumentModel
-SET modificationDateTime = ?
+SET recordModificationDateTime = ?
 WHERE id = ?;
 
 updateDocumentStatus:
 UPDATE DocumentModel
 SET documentStatus = ?,
-    modificationDateTime = ?
+    recordModificationDateTime = ?
 WHERE id = ?;
 
 updateDocumentPileIds:
 UPDATE DocumentModel
 SET documentPileIds = ?,
-    modificationDateTime = ?
+    recordModificationDateTime = ?
 WHERE id = ?;
 
 updateDocumentDetails:
 UPDATE DocumentModel
 SET documentDetails = ?,
-    modificationDateTime = ?
+    recordModificationDateTime = ?
 WHERE id = ?;
 
 updateDocumentNote:
 UPDATE DocumentModel
 SET documentNote = ?,
-    modificationDateTime = ?
+    recordModificationDateTime = ?
 WHERE id = ?;
 
 updateDocumentOcrText:
@@ -200,13 +203,13 @@ WHERE id = ?;
 updateDocumentOrganizationIds:
 UPDATE DocumentModel
 SET documentOrganizationIds = ?,
-    modificationDateTime = ?
+    recordModificationDateTime = ?
 WHERE id = ?;
 
 updateDocumentIsIncomingPdf:
 UPDATE DocumentModel
 SET isIncomingPdf = ?,
-    modificationDateTime = ?
+    recordModificationDateTime = ?
 WHERE id = ?;
 
 
