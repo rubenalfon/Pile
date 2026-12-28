@@ -12,7 +12,6 @@ import es.pile.PileModel
 import es.pile.core.domain.models.DocumentDetail
 import es.pile.core.domain.models.DocumentStatus
 import es.pile.core.domain.models.ImageCropData
-import kotlinx.serialization.json.Json
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
 import java.time.LocalDateTime
@@ -74,39 +73,15 @@ val databaseModule = module {
     }
 
     single<ColumnAdapter<List<String>, String>>(named("StringListAdapter")) {
-        object : ColumnAdapter<List<String>, String> {
-            override fun decode(databaseValue: String): List<String> {
-                return Json.decodeFromString(databaseValue)
-            }
-
-            override fun encode(value: List<String>): String {
-                return Json.encodeToString(value)
-            }
-        }
+        StringListAdapter()
     }
 
     single<ColumnAdapter<List<DocumentDetail>, String>>(named("DocumentDetailListAdapter")) {
-        object : ColumnAdapter<List<DocumentDetail>, String> {
-            override fun decode(databaseValue: String): List<DocumentDetail> {
-                return Json.decodeFromString(databaseValue)
-            }
-
-            override fun encode(value: List<DocumentDetail>): String {
-                return Json.encodeToString(value)
-            }
-        }
+        DocumentDetailListAdapter()
     }
 
     single<ColumnAdapter<ImageCropData, String>>(named("ImageCropDataAdapter")) {
-        object : ColumnAdapter<ImageCropData, String> {
-            override fun decode(databaseValue: String): ImageCropData {
-                return Json.decodeFromString(databaseValue)
-            }
-
-            override fun encode(value: ImageCropData): String {
-                return Json.encodeToString(value)
-            }
-        }
+        ImageCropDataAdapter()
     }
 
     single<ColumnAdapter<DocumentStatus, Long>>(named("DocumentStatusAdapter")) {
