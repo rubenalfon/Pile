@@ -54,23 +54,49 @@ class UpdateDocumentOcrTextUseCase(
 
             val imageOcrDataList = mutableListOf<ImageOcrData>()
 
-            if (documentModel.isIncomingPdf) { // TODO: Check direct text inside the pdf, not just make images
-                val file = fileRepository.getPDFFile(
-                    storageType = FileRepository.StorageType.PERSISTENT,
-                    documentId = documentModel.id
-                )
+            try {
+                if (documentModel.isIncomingPdf) { // TODO: Check direct text inside the pdf, not just make images
+                    val file = fileRepository.getPDFFile(
+                        storageType = FileRepository.StorageType.PERSISTENT,
+                        documentId = documentModel.id
+                    )
 
-                if (file.exists()) {
-                    val pageCountResult = pdfRenderHelper.getPageCount(file)
-                    val pageCount = pageCountResult.getOrDefault(0)
+                    if (file.exists()) {
+                        val pageCountResult = pdfRenderHelper.getPageCount(file)
+                        val pageCount = pageCountResult.getOrDefault(0)
 
-                    for (i in 0 until pageCount) {
-                        val bitmap = pdfRenderHelper.renderPageToBitmap(file, i) ?: continue
+                        for (i in 0 until pageCount) {
+                            val bitmap = pdfRenderHelper.renderPageToBitmap(file, i) ?: continue
+                            try {
+                                val ocrResult = ocrEngine.runOcr(bitmap, activeModels)
+                                imageOcrDataList.add(
+                                    ImageOcrData(
+                                        id = "$PDF_ID_PREFIX$i",
+                                        text = ocrResult.fullText
+                                    )
+                                )
+                            } finally {
+                                bitmap.recycle()
+                            }
+                        }
+                    }
+                }
+
+                documentModel.imageIds.forEach { imageId ->
+                    val file = fileRepository.getImageFile(
+                        storageType = FileRepository.StorageType.PERSISTENT,
+                        documentId = documentModel.id,
+                        imageId = imageId
+                    )
+
+                    if (file.exists()) {
+                        val bitmap = decodeSampledBitmapFromFile(file.absolutePath, TARGET_MAX_DIMENSION)
+                            ?: return@forEach
                         try {
                             val ocrResult = ocrEngine.runOcr(bitmap, activeModels)
                             imageOcrDataList.add(
                                 ImageOcrData(
-                                    id = "$PDF_ID_PREFIX$i",
+                                    id = imageId,
                                     text = ocrResult.fullText
                                 )
                             )
@@ -79,30 +105,8 @@ class UpdateDocumentOcrTextUseCase(
                         }
                     }
                 }
-            }
-
-            documentModel.imageIds.forEach { imageId ->
-                val file = fileRepository.getImageFile(
-                    storageType = FileRepository.StorageType.PERSISTENT,
-                    documentId = documentModel.id,
-                    imageId = imageId
-                )
-
-                if (file.exists()) {
-                    val bitmap = decodeSampledBitmapFromFile(file.absolutePath, TARGET_MAX_DIMENSION)
-                        ?: return@forEach
-                    try {
-                        val ocrResult = ocrEngine.runOcr(bitmap, activeModels)
-                        imageOcrDataList.add(
-                            ImageOcrData(
-                                id = imageId,
-                                text = ocrResult.fullText
-                            )
-                        )
-                    } finally {
-                        bitmap.recycle()
-                    }
-                }
+            } finally {
+                ocrEngine.close()
             }
 
             val ocrData = DocumentOcrData(images = imageOcrDataList)
