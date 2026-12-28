@@ -28,13 +28,11 @@ import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberNavBackStack
 import es.pile.core.domain.models.AppTheme
-import es.pile.core.domain.repositories.BitmapCacheRepository
 import es.pile.core.ui.navigation.Pane
 import es.pile.core.ui.navigation.PileNavigation
 import es.pile.core.ui.theme.PileTheme
 import es.pile.features.onboarding.ui.OnboardingScreen
 import org.koin.androidx.viewmodel.ext.android.viewModel
-import org.koin.java.KoinJavaComponent
 
 class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -109,15 +107,6 @@ class MainActivity : FragmentActivity() {
                     }
                 }
             }
-        }
-    }
-
-    override fun onTrimMemory(level: Int) {
-        super.onTrimMemory(level)
-        val bitmapCacheRepository = KoinJavaComponent.getKoin().get<BitmapCacheRepository>()
-
-        if (level == TRIM_MEMORY_UI_HIDDEN || level == TRIM_MEMORY_BACKGROUND) {
-            bitmapCacheRepository.clearCache()
         }
     }
 

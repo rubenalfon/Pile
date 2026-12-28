@@ -7,6 +7,7 @@ import es.pile.core.di.dataModule
 import es.pile.core.di.databaseModule
 import es.pile.core.di.domainModule
 import es.pile.core.domain.processing.DocumentProcessingService
+import es.pile.core.domain.repositories.BitmapCacheRepository
 import es.pile.core.domain.sync.SyncManager
 import es.pile.features.addDocument.di.addDocumentModule
 import es.pile.features.backup.di.backupFlavorModule
@@ -30,6 +31,8 @@ import org.koin.androidx.workmanager.koin.workManagerFactory
 import org.koin.core.context.startKoin
 
 class App : Application() {
+    private val bitmapCacheRepository: BitmapCacheRepository by inject()
+
     override fun onCreate() {
         super.onCreate()
 
@@ -68,5 +71,12 @@ class App : Application() {
 
         val documentProcessingService: DocumentProcessingService by inject()
         documentProcessingService.processPendingDocuments()
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= TRIM_MEMORY_UI_HIDDEN) {
+            bitmapCacheRepository.clearCache()
+        }
     }
 }
