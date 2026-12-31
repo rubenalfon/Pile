@@ -160,7 +160,7 @@ private fun SettingsLocalAIPrev() {
 }
 
 @Composable
-private fun SettingsLocalAIContent(
+internal fun SettingsLocalAIContent(
     modifier: Modifier = Modifier,
     state: SettingsLocalAIState,
     onEvent: (SettingsLocalAIEvent) -> Unit

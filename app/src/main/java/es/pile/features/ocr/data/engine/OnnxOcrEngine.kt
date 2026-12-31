@@ -116,7 +116,7 @@ class OnnxOcrEngine(
      *
      * @property score Average probability score from the detection heatmap for this region.
      */
-    private class Box(
+    internal class Box(
         val minX: Int,
         val minY: Int,
         val maxX: Int,
@@ -449,7 +449,7 @@ class OnnxOcrEngine(
      * within each row. Uses strict single-property comparisons (`minY` then `minX`) to guarantee
      * `TimSort` transitivity.
      */
-    private fun sortBoxesInReadingOrder(boxes: List<Box>): List<Box> {
+    internal fun sortBoxesInReadingOrder(boxes: List<Box>): List<Box> {
         if (boxes.size <= 1) return boxes
 
         val sortedByY = boxes.sortedBy { it.minY }
@@ -484,7 +484,7 @@ class OnnxOcrEngine(
      * Ensures the longest side does not exceed [DET_MAX_SIDE_LEN] and rounds both dimensions
      * to the nearest multiple of [DET_STRIDE] (32), as required by PaddleOCR's neural network stride.
      */
-    private fun calculateDetectionSize(width: Int, height: Int): Pair<Int, Int> {
+    internal fun calculateDetectionSize(width: Int, height: Int): Pair<Int, Int> {
         var resizeW = width.toFloat()
         var resizeH = height.toFloat()
 
@@ -540,7 +540,7 @@ class OnnxOcrEngine(
      * connected-components algorithm, then expands each box by [DET_UNCLIP_RATIO] to compensate for
      * shrunk text borders produced by segmentation detectors.
      */
-    private fun findTextBoxes(heatMap: Array<FloatArray>): MutableList<Box> {
+    internal fun findTextBoxes(heatMap: Array<FloatArray>): MutableList<Box> {
         if (heatMap.isEmpty() || heatMap[0].isEmpty()) return mutableListOf()
 
         val height = heatMap.size

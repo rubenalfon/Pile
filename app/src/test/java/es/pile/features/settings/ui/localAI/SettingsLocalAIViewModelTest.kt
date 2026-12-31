@@ -159,4 +159,130 @@ class SettingsLocalAIViewModelTest {
         viewModel.handleEvent(SettingsLocalAIEvent.OnSnackbarMessageShown)
         assertNull(viewModel.state.value.snackbarMessage)
     }
+
+    @Test
+    fun `SVM-02 OnUseAIClicked toggles isLocalAiEnabled setting`() = runTest {
+        val viewModel = createViewModel()
+        viewModel.handleEvent(SettingsLocalAIEvent.OnUseAIClicked)
+
+        io.mockk.coVerify(exactly = 1) { settingsRepository.updateLocalAi(false) }
+    }
+
+    @Test
+    fun `SVM-03 clicking downloaded OCR group toggles selection without downloading`() = runTest {
+        ocrGroupsFlow.value = listOf(
+            OcrModelGroupState(latinGroup, isDownloaded = true, isSelected = false, downloadState = DownloadState.Idle)
+        )
+        val viewModel = createViewModel()
+
+        viewModel.handleEvent(SettingsLocalAIEvent.OnOcrModelGroupClicked("latin"))
+
+        io.mockk.coVerify(exactly = 1) { ocrModelRepository.toggleModelGroupSelection("latin") }
+        io.mockk.coVerify(exactly = 0) { ocrModelRepository.downloadModel(any()) }
+    }
+
+    @Test
+    fun `SVM-04 clicking non-downloaded OCR group triggers download`() = runTest {
+        val viewModel = createViewModel()
+
+        viewModel.handleEvent(SettingsLocalAIEvent.OnOcrModelGroupClicked("latin"))
+
+        io.mockk.coVerify(exactly = 1) { ocrModelRepository.downloadModel("latin") }
+    }
+
+    @Test
+    fun `SVM-05 clicking OCR or LLM model while Downloading does not restart download`() = runTest {
+        ocrGroupsFlow.value = listOf(
+            OcrModelGroupState(latinGroup, isDownloaded = false, isSelected = false, downloadState = DownloadState.Downloading(0.4f))
+        )
+        llmModelsFlow.value = listOf(
+            LlmModelState(qwenModel, isDownloaded = false, isSelected = false, downloadState = DownloadState.Downloading(0.3f))
+        )
+        val viewModel = createViewModel()
+
+        viewModel.handleEvent(SettingsLocalAIEvent.OnOcrModelGroupClicked("latin"))
+        viewModel.handleEvent(SettingsLocalAIEvent.OnLlmModelClicked("qwen3-0.6b"))
+
+        io.mockk.coVerify(exactly = 0) { ocrModelRepository.downloadModel(any()) }
+        io.mockk.coVerify(exactly = 0) { llmModelRepository.downloadModel(any()) }
+    }
+
+    @Test
+    fun `SVM-06 clicking downloaded LLM model calls selectModel`() = runTest {
+        llmModelsFlow.value = listOf(
+            LlmModelState(qwenModel, isDownloaded = true, isSelected = false, downloadState = DownloadState.Success)
+        )
+        val viewModel = createViewModel()
+
+        viewModel.handleEvent(SettingsLocalAIEvent.OnLlmModelClicked("qwen3-0.6b"))
+
+        io.mockk.coVerify(exactly = 1) { llmModelRepository.selectModel("qwen3-0.6b") }
+        io.mockk.coVerify(exactly = 0) { llmModelRepository.downloadModel(any()) }
+    }
+
+    @Test
+    fun `SVM-07 delete dialog dismiss cancels and confirm deletes from matching repository only`() = runTest {
+        val viewModel = createViewModel()
+
+        // Dismiss cancels deletion
+        viewModel.handleEvent(SettingsLocalAIEvent.OnDeleteAiModel("latin"))
+        assertEquals(true, viewModel.state.value.showDeleteAiModelDialog)
+        viewModel.handleEvent(SettingsLocalAIEvent.OnDismissDeleteAiModel)
+        assertEquals(false, viewModel.state.value.showDeleteAiModelDialog)
+        io.mockk.coVerify(exactly = 0) { ocrModelRepository.deleteModel(any()) }
+
+        // Confirm OCR deletion
+        viewModel.handleEvent(SettingsLocalAIEvent.OnDeleteAiModel("latin"))
+        viewModel.handleEvent(SettingsLocalAIEvent.OnConfirmDeleteAiModel)
+        io.mockk.coVerify(exactly = 1) { ocrModelRepository.deleteModel("latin") }
+        io.mockk.coVerify(exactly = 0) { llmModelRepository.deleteModel(any()) }
+
+        // Confirm LLM deletion
+        viewModel.handleEvent(SettingsLocalAIEvent.OnDeleteAiModel("qwen3-0.6b"))
+        viewModel.handleEvent(SettingsLocalAIEvent.OnConfirmDeleteAiModel)
+        io.mockk.coVerify(exactly = 1) { llmModelRepository.deleteModel("qwen3-0.6b") }
+    }
+
+    @Test
+    fun `SVM-08 OnDeleteAllModels deletes only downloaded models`() = runTest {
+        ocrGroupsFlow.value = listOf(
+            OcrModelGroupState(latinGroup, isDownloaded = true, isSelected = true),
+            OcrModelGroupState(englishGroup, isDownloaded = false, isSelected = false)
+        )
+        llmModelsFlow.value = listOf(
+            LlmModelState(qwenModel, isDownloaded = true, isSelected = true)
+        )
+        val viewModel = createViewModel()
+
+        viewModel.handleEvent(SettingsLocalAIEvent.OnShowDeleteAllModelsDialog)
+        assertEquals(true, viewModel.state.value.showDeleteAllModelsDialog)
+        viewModel.handleEvent(SettingsLocalAIEvent.OnDeleteAllModels)
+        assertEquals(false, viewModel.state.value.showDeleteAllModelsDialog)
+
+        io.mockk.coVerify(exactly = 1) { ocrModelRepository.deleteModel("latin") }
+        io.mockk.coVerify(exactly = 0) { ocrModelRepository.deleteModel("english") }
+        io.mockk.coVerify(exactly = 1) { llmModelRepository.deleteModel("qwen3-0.6b") }
+    }
+
+    @Test
+    fun `SVM-09 sorts recommended device language OCR group first`() = runTest {
+        val ruGroup = OcrModelGroup(id = "eslav", languageCodes = listOf("ru"), sizeInMb = 11f)
+        every { deviceLocaleProvider.getLanguageCodes() } returns listOf("ru")
+        ocrGroupsFlow.value = listOf(
+            OcrModelGroupState(latinGroup, isDownloaded = false, isSelected = false),
+            OcrModelGroupState(ruGroup, isDownloaded = false, isSelected = false)
+        )
+        val viewModel = createViewModel()
+
+        assertEquals("eslav", viewModel.state.value.ocrModelGroupsState.first().group.id)
+    }
+
+    @Test
+    fun `SVM-10 documents current notification permission rationale dialog behavior`() = runTest {
+        val viewModel = createViewModel()
+        viewModel.handleEvent(
+            SettingsLocalAIEvent.OnPermissionInfoUpdated(isGranted = false, shouldShowRationale = true)
+        )
+        assertEquals(true, viewModel.state.value.isNotificationPermissionPermanentlyDenied)
+    }
 }

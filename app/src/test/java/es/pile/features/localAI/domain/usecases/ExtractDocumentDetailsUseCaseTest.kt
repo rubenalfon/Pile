@@ -313,4 +313,198 @@ class ExtractDocumentDetailsUseCaseTest {
         assertTrue(result.isFailure)
         coVerify(exactly = 1) { llmEngineProvider.release() }
     }
+
+    @Test
+    fun `EXT-04 exhausts truncation retries and returns failure while releasing engine`() = runTest {
+        val longText = "START " + "x".repeat(6_000) + " END"
+        coEvery { documentModelRepository.getDocumentModelById("doc1") } returns flowOf(
+            createDocument(ocrText = longText)
+        )
+        coEvery { llmModelRepository.activeModelId } returns flowOf("qwen3-0.6b")
+        coEvery { llmModelRepository.getModelFilePath("qwen3-0.6b") } returns "/models/qwen3.litertlm"
+        coEvery { llmEngineProvider.generateResponse(any(), any()) } throws
+            LlmInputTooLongException("Input token ids are too long")
+
+        val result = useCase("doc1")
+
+        assertTrue(result.isFailure)
+        assertTrue(result.exceptionOrNull() is LlmInputTooLongException)
+        coVerify(atMost = 4) { llmEngineProvider.generateResponse(any(), any()) }
+        coVerify(exactly = 1) { llmEngineProvider.release() }
+    }
+
+    @Test
+    fun `EXT-06 skips engine initialization when ocrText is blank or JSON has empty pages`() = runTest {
+        val emptyJson = Json.encodeToString(
+            DocumentOcrData(images = listOf(ImageOcrData(id = "p1", text = "   ")))
+        )
+        coEvery { documentModelRepository.getDocumentModelById("doc1") } returns flowOf(
+            createDocument(ocrText = "   ")
+        )
+        assertTrue(useCase("doc1").isSuccess)
+
+        coEvery { documentModelRepository.getDocumentModelById("doc1") } returns flowOf(
+            createDocument(ocrText = emptyJson)
+        )
+        assertTrue(useCase("doc1").isSuccess)
+
+        coVerify(exactly = 0) { llmEngineProvider.initialize(any()) }
+        coVerify(exactly = 0) { llmEngineProvider.release() }
+    }
+
+    @Test
+    fun `EXT-07 returns success without initializing engine when model file path is null`() = runTest {
+        coEvery { documentModelRepository.getDocumentModelById("doc1") } returns flowOf(createDocument())
+        coEvery { llmModelRepository.activeModelId } returns flowOf("qwen3-0.6b")
+        coEvery { llmModelRepository.getModelFilePath("qwen3-0.6b") } returns null
+
+        val result = useCase("doc1")
+
+        assertTrue(result.isSuccess)
+        coVerify(exactly = 0) { llmEngineProvider.initialize(any()) }
+        coVerify(exactly = 0) { llmEngineProvider.release() }
+    }
+
+    @Test
+    fun `EXT-10 treats response without headers as note only`() = runTest {
+        coEvery { documentModelRepository.getDocumentModelById("doc1") } returns flowOf(createDocument())
+        coEvery { llmModelRepository.activeModelId } returns flowOf("qwen3-0.6b")
+        coEvery { llmModelRepository.getModelFilePath("qwen3-0.6b") } returns "/models/qwen3.litertlm"
+        coEvery { llmEngineProvider.generateResponse(any(), any()) } returns "Free-form summary note"
+
+        val result = useCase("doc1")
+
+        assertTrue(result.isSuccess)
+        coVerify(exactly = 0) { documentModelRepository.updateDetails(any(), any()) }
+        coVerify(exactly = 1) { documentModelRepository.updateNote("doc1", "Free-form summary note") }
+    }
+
+    @Test
+    fun `EXT-11 handles DETAILS header only without calling updateNote`() = runTest {
+        coEvery { documentModelRepository.getDocumentModelById("doc1") } returns flowOf(createDocument())
+        coEvery { llmModelRepository.activeModelId } returns flowOf("qwen3-0.6b")
+        coEvery { llmModelRepository.getModelFilePath("qwen3-0.6b") } returns "/models/qwen3.litertlm"
+        coEvery { llmEngineProvider.generateResponse(any(), any()) } returns "DETAILS:\nTotal: 10 EUR"
+
+        val result = useCase("doc1")
+
+        assertTrue(result.isSuccess)
+        coVerify(exactly = 1) { documentModelRepository.updateDetails("doc1", any()) }
+        coVerify(exactly = 0) { documentModelRepository.updateNote(any(), any()) }
+    }
+
+    @Test
+    fun `EXT-12 handles NOTE header only without calling updateDetails`() = runTest {
+        coEvery { documentModelRepository.getDocumentModelById("doc1") } returns flowOf(createDocument())
+        coEvery { llmModelRepository.activeModelId } returns flowOf("qwen3-0.6b")
+        coEvery { llmModelRepository.getModelFilePath("qwen3-0.6b") } returns "/models/qwen3.litertlm"
+        coEvery { llmEngineProvider.generateResponse(any(), any()) } returns "NOTE: Expires tomorrow"
+
+        val result = useCase("doc1")
+
+        assertTrue(result.isSuccess)
+        coVerify(exactly = 0) { documentModelRepository.updateDetails(any(), any()) }
+        coVerify(exactly = 1) { documentModelRepository.updateNote("doc1", "Expires tomorrow") }
+    }
+
+    @Test
+    fun `EXT-13 deduplicates detail keys case-insensitively keeping first occurrence`() = runTest {
+        coEvery { documentModelRepository.getDocumentModelById("doc1") } returns flowOf(createDocument())
+        coEvery { llmModelRepository.activeModelId } returns flowOf("qwen3-0.6b")
+        coEvery { llmModelRepository.getModelFilePath("qwen3-0.6b") } returns "/models/qwen3.litertlm"
+        coEvery { llmEngineProvider.generateResponse(any(), any()) } returns """
+            DETAILS:
+            total: 10 EUR
+            Total: 20 EUR
+            TOTAL: 30 EUR
+            NOTE: NONE
+        """.trimIndent()
+
+        val result = useCase("doc1")
+
+        assertTrue(result.isSuccess)
+        coVerify {
+            documentModelRepository.updateDetails(
+                "doc1",
+                match { details ->
+                    details.size == 1 &&
+                        details[0] is StringDetail &&
+                        (details[0] as StringDetail).value == "10 EUR"
+                }
+            )
+        }
+    }
+
+    @Test
+    fun `EXT-16 ignores known empty note placeholders case-insensitively`() = runTest {
+        val placeholders = listOf("NONE", "Ninguna", "no aplica", "aucune", "keine", "nessuna", "nenhuma", "n/a")
+        coEvery { documentModelRepository.getDocumentModelById("doc1") } returns flowOf(createDocument())
+        coEvery { llmModelRepository.activeModelId } returns flowOf("qwen3-0.6b")
+        coEvery { llmModelRepository.getModelFilePath("qwen3-0.6b") } returns "/models/qwen3.litertlm"
+
+        for (placeholder in placeholders) {
+            coEvery { llmEngineProvider.generateResponse(any(), any()) } returns "NOTE: $placeholder."
+            assertTrue(useCase("doc1").isSuccess)
+        }
+
+        coVerify(exactly = 0) { documentModelRepository.updateNote(any(), any()) }
+    }
+
+    @Test
+    fun `EXT-17 rethrows CancellationException during generation and still releases engine`() = runTest {
+        coEvery { documentModelRepository.getDocumentModelById("doc1") } returns flowOf(createDocument())
+        coEvery { llmModelRepository.activeModelId } returns flowOf("qwen3-0.6b")
+        coEvery { llmModelRepository.getModelFilePath("qwen3-0.6b") } returns "/models/qwen3.litertlm"
+        coEvery { llmEngineProvider.generateResponse(any(), any()) } throws CancellationException("cancelled")
+
+        assertFailsWith<CancellationException> {
+            useCase("doc1")
+        }
+
+        coVerify(exactly = 1) { llmEngineProvider.release() }
+    }
+
+    @Test
+    fun `EXT-18 normalizes acronyms and snake_case keys cleanly`() = runTest {
+        coEvery { documentModelRepository.getDocumentModelById("doc1") } returns flowOf(createDocument())
+        coEvery { llmModelRepository.activeModelId } returns flowOf("qwen3-0.6b")
+        coEvery { llmModelRepository.getModelFilePath("qwen3-0.6b") } returns "/models/qwen3.litertlm"
+        coEvery { llmEngineProvider.generateResponse(any(), any()) } returns """
+            DETAILS:
+            IBANNumber: ES12 3456
+            VATRate: 21%
+            fecha_emision: 2026-01-01
+            NOTE: NONE
+        """.trimIndent()
+
+        val result = useCase("doc1")
+
+        assertTrue(result.isSuccess)
+        coVerify {
+            documentModelRepository.updateDetails(
+                "doc1",
+                match { details ->
+                    details.size == 3 &&
+                        details.any { it is StringDetail && it.name == "IBAN number" && it.value == "ES12 3456" } &&
+                        details.any { it is StringDetail && it.name == "VAT rate" && it.value == "21%" } &&
+                        details.any { it is StringDetail && it.name == "Fecha emision" && it.value == "2026-01-01" }
+                }
+            )
+        }
+    }
+
+    @Test
+    fun `EXT-02 appends note with separator when document already has an existing note`() = runTest {
+        coEvery { documentModelRepository.getDocumentModelById("doc1") } returns flowOf(
+            createDocument(documentNote = "Manual note")
+        )
+        coEvery { llmModelRepository.activeModelId } returns flowOf("qwen3-0.6b")
+        coEvery { llmModelRepository.getModelFilePath("qwen3-0.6b") } returns "/models/qwen3.litertlm"
+        coEvery { llmEngineProvider.generateResponse(any(), any()) } returns "NOTE: Bring ID"
+
+        val result = useCase("doc1")
+
+        assertTrue(result.isSuccess)
+        coVerify(exactly = 1) { documentModelRepository.updateNote("doc1", "Manual note\n\n---\n\nBring ID") }
+    }
 }

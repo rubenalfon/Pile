@@ -148,7 +148,7 @@ private fun SettingsManageModelsPrevEmpty() {
 }
 
 @Composable
-private fun SettingsManageModelsContent(
+internal fun SettingsManageModelsContent(
     modifier: Modifier = Modifier,
     state: SettingsLocalAIState,
     onEvent: (SettingsLocalAIEvent) -> Unit

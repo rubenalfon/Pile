@@ -75,4 +75,37 @@ class DocumentProcessingServiceImplTest {
             )
         }
     }
+
+    @Test
+    fun `DPS-01 scheduleDocumentProcessing populates inputData for OCR and LLM requests`() {
+        every {
+            workManager.beginUniqueWork(
+                DocumentProcessingServiceImpl.DOCUMENT_PROCESSING_QUEUE,
+                ExistingWorkPolicy.APPEND_OR_REPLACE,
+                any<OneTimeWorkRequest>()
+            )
+        } returns continuation
+        every { continuation.then(any<OneTimeWorkRequest>()) } returns continuation
+
+        service.scheduleDocumentProcessing("doc-input-check")
+
+        verify {
+            workManager.beginUniqueWork(
+                DocumentProcessingServiceImpl.DOCUMENT_PROCESSING_QUEUE,
+                ExistingWorkPolicy.APPEND_OR_REPLACE,
+                match<OneTimeWorkRequest> {
+                    it.workSpec.input.getString(es.pile.features.ocr.data.workers.OcrWorker.DOCUMENT_ID) ==
+                        "doc-input-check"
+                }
+            )
+        }
+        verify {
+            continuation.then(
+                match<OneTimeWorkRequest> {
+                    it.workSpec.input.getString(es.pile.features.localAI.data.workers.LlmExtractionWorker.KEY_DOCUMENT_ID) ==
+                        "doc-input-check"
+                }
+            )
+        }
+    }
 }

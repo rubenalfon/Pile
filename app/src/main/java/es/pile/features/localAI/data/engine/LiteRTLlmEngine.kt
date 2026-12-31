@@ -195,7 +195,7 @@ class LiteRTLlmEngine(
             synchronized(response) { response.toString() }
         }
 
-    private fun createConversationConfig(systemInstruction: String?) = ConversationConfig(
+    internal fun createConversationConfig(systemInstruction: String?) = ConversationConfig(
         systemInstruction = Contents.of(systemInstruction ?: DEFAULT_SYSTEM_INSTRUCTION),
         samplerConfig = SamplerConfig(topK = 10, topP = 0.95, temperature = 0.2)
     )
@@ -206,13 +206,13 @@ class LiteRTLlmEngine(
         isUsingGpu = false
     }
 
-    private fun isInputTooLongError(throwable: Throwable): Boolean {
+    internal fun isInputTooLongError(throwable: Throwable): Boolean {
         val message = throwable.message ?: return false
         return message.contains("Input token ids are too long", ignoreCase = true) ||
             message.contains("maximum number of tokens", ignoreCase = true)
     }
 
-    private fun isInvalidArgumentError(throwable: Throwable): Boolean {
+    internal fun isInvalidArgumentError(throwable: Throwable): Boolean {
         if (throwable is IllegalArgumentException) return true
         if (throwable !is LiteRtLmJniException) return false
         val message = throwable.message ?: return false
